@@ -1,0 +1,17 @@
+Aegis Shield Audit Log,ID,0da3fec2-765e-44d2-b9b5-35ea75e50c64
+Target Address,0x71C7656EC7ab88b098defB751B7401B5f6d8976F
+Target Type,token
+Risk Score,0.0
+Generated Time,2026-07-19 18:25:31
+
+Checked Parameter,Audit Value
+Liquidity Locked Pct,0.0
+Top Holders Pct,51.5
+Developer Holdings Pct,2.0
+Wallet Distribution Entropy,2.19
+Token Age Days,209
+Trading Volume 24H,63693.0
+Buy Sell Ratio,2.87
+Is Contract Verified,False
+Tx Count 24H,2136
+Is Renounced Ownership,True
