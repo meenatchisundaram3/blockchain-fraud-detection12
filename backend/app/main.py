@@ -52,6 +52,20 @@ async def global_exception_handler(request: Request, exc: Exception):
 # Register Versioned API Router
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
+@app.on_event("startup")
+def startup_db_setup():
+    from app.core.database import Base, engine, SessionLocal
+    from app.core.seed import seed_db
+    logger.info("Running database schema updates and default seeder...")
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        seed_db(db)
+    except Exception as e:
+        logger.error(f"Failed to seed database during startup: {e}")
+    finally:
+        db.close()
+
 @app.get("/")
 def read_root():
     return {
