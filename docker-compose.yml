@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist SQLite databases
+      - backend_data:/workspace/data
+      # Mount ML models directory
+      - ./ml/models:/workspace/ml/models
+    environment:
+      - DATABASE_URL=sqlite:////workspace/data/blockchain_fraud_detection.db
+      - SECRET_KEY=3782b13ca679201f9c8d506ab15d862804b49202164c478a8bc8f9b9f71c4c8d
+      - ACCESS_TOKEN_EXPIRE_MINUTES=30
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  backend_data:
