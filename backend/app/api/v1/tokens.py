@@ -49,12 +49,11 @@ def analyze_token(
     es_client = EtherscanClient(enabled=es_enabled)
     cg_client = CoinGeckoClient(enabled=cg_enabled)
 
-    # 4. Check if token metadata exists in database
+    # 4. Fetch market metadata from multi-chain CoinGecko / DEX resolution
+    market_data = cg_client.get_token_market_data(address)
+
     token = db.query(Token).filter(Token.address == address).first()
     if not token:
-        # Fetch metadata from CoinGecko
-        market_data = cg_client.get_token_market_data(address)
-        
         token = Token(
             address=address,
             name=market_data["name"],
@@ -64,9 +63,14 @@ def analyze_token(
         db.add(token)
         db.commit()
         db.refresh(token)
-    
-    # Refresh market metrics and Etherscan contracts auditor
-    market_data = cg_client.get_token_market_data(address)
+    else:
+        # Update existing token if metadata improved from mock/placeholder
+        if token.name != market_data["name"] or token.symbol != market_data["symbol"]:
+            token.name = market_data["name"]
+            token.symbol = market_data["symbol"]
+            token.decimals = market_data["decimals"]
+            db.commit()
+            db.refresh(token)
     contract_data = es_client.get_contract_details(address)
     is_verified = es_client.is_contract_verified(address)
 
@@ -84,9 +88,16 @@ def analyze_token(
         "is_renounced_ownership": contract_data["is_renounced_ownership"]
     }
 
-    # 6. Perform risk index scoring
+    # 6. Perform risk index scoring & Explainable AI contributions
     risk_score, rug_pull_prob, fraud_prob = ml_engine.predict_token_risk(features)
     explanation, recommendations = ml_engine.generate_ai_explanation(risk_score, features)
+    xai_contributions = ml_engine.compute_xai_feature_contributions(features)
+
+    check_details_payload = {
+        **features,
+        "xai_contributions": xai_contributions,
+        "platform": market_data.get("platform", "ethereum")
+    }
 
     # 7. Write TokenAnalysis record
     analysis = TokenAnalysis(
@@ -99,7 +110,7 @@ def analyze_token(
         holder_count=market_data["holder_count"],
         developer_wallet=contract_data["developer_wallet"],
         is_contract_verified=is_verified,
-        check_details=features,
+        check_details=check_details_payload,
         ai_explanation=explanation,
         recommendations=recommendations,
         analyzed_by=current_user.id

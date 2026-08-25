@@ -2,7 +2,7 @@ import os
 import joblib
 import numpy as np
 import logging
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Tuple, List
 from app.core.config import settings
 
 logger = logging.getLogger("ml.model")
@@ -157,5 +157,110 @@ class MLInferenceEngine:
 
         return explanation, recs
 
+    def compute_xai_feature_contributions(self, features: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Calculate SHAP-style Explainable AI (XAI) mathematical risk point contributions."""
+        contributions = []
+
+        # 1. Liquidity Lock contribution
+        liq = float(features.get("liquidity_locked_pct", 0.0))
+        if liq < 50.0:
+            impact = round(30.0 * (1.0 - (liq / 50.0)), 1)
+            contributions.append({
+                "feature": "Liquidity Pool Unlocked",
+                "contribution": impact,
+                "direction": "risk_increase",
+                "detail": f"Only {liq}% of pool capital is locked in recognized vaults."
+            })
+        else:
+            contributions.append({
+                "feature": "Liquidity Pool Locked",
+                "contribution": -15.0,
+                "direction": "risk_decrease",
+                "detail": f"{liq}% of liquidity is securely locked."
+            })
+
+        # 2. Contract verification
+        is_ver = bool(features.get("is_contract_verified", False))
+        if not is_ver:
+            contributions.append({
+                "feature": "Unverified Bytecode",
+                "contribution": 25.0,
+                "direction": "risk_increase",
+                "detail": "Source code is closed-source; hidden mint/fee backdoors cannot be audited."
+            })
+        else:
+            contributions.append({
+                "feature": "Verified Public Source",
+                "contribution": -10.0,
+                "direction": "risk_decrease",
+                "detail": "Transparent bytecode published on blockchain explorer."
+            })
+
+        # 3. Creator wallet holdings
+        dev = float(features.get("developer_holdings_pct", 0.0))
+        if dev > 15.0:
+            impact = round(20.0 * (min(dev, 100.0) / 100.0), 1)
+            contributions.append({
+                "feature": "Creator Supply Exposure",
+                "contribution": impact,
+                "direction": "risk_increase",
+                "detail": f"Developer wallet holds {dev}% of total supply."
+            })
+        else:
+            contributions.append({
+                "feature": "Low Creator Balance",
+                "contribution": -5.0,
+                "direction": "risk_decrease",
+                "detail": f"Developer holds {dev}%, limiting exit dump capability."
+            })
+
+        # 4. Whale accumulation
+        top10 = float(features.get("top_holders_pct", 0.0))
+        if top10 > 45.0:
+            impact = round(15.0 * (min(top10, 100.0) / 100.0), 1)
+            contributions.append({
+                "feature": "Top 10 Whale Concentration",
+                "contribution": impact,
+                "direction": "risk_increase",
+                "detail": f"Whales accumulate {top10}% of circulating supply."
+            })
+        else:
+            contributions.append({
+                "feature": "Decentralized Distribution",
+                "contribution": -5.0,
+                "direction": "risk_decrease",
+                "detail": f"Top 10 hold only {top10}%, preventing mass whale dumps."
+            })
+
+        # 5. Ownership status
+        is_ren = bool(features.get("is_renounced_ownership", False))
+        if not is_ren:
+            contributions.append({
+                "feature": "Active Admin Keys",
+                "contribution": 8.0,
+                "direction": "risk_increase",
+                "detail": "Ownership not renounced; owner retains privilege to alter contract parameters."
+            })
+        else:
+            contributions.append({
+                "feature": "Renounced Ownership",
+                "contribution": -5.0,
+                "direction": "risk_decrease",
+                "detail": "Contract owner functions permanently disabled."
+            })
+
+        # 6. Honeypot ratio
+        bs_ratio = float(features.get("buy_sell_ratio", 1.0))
+        if bs_ratio >= 4.0:
+            contributions.append({
+                "feature": "Honeypot Tax Imbalance",
+                "contribution": 18.0,
+                "direction": "risk_increase",
+                "detail": f"Buy/Sell ratio is {bs_ratio}x (excessive buy transactions relative to sells)."
+            })
+
+        return sorted(contributions, key=lambda x: abs(x["contribution"]), reverse=True)
+
 # Single engine instance
 ml_engine = MLInferenceEngine()
+

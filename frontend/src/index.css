@@ -1,29 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* Font Family Overrides */
-  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  /* Enterprise Typography System */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 
-  /* Custom Cyber Security Theme Palette */
-  --color-cyber-bg: #0a0b0f;
-  --color-cyber-card: #121520;
-  --color-cyber-card-light: #1c1f30;
+  /* Refined Institutional Dark Theme Palette */
+  --color-cyber-bg: #090b10;
+  --color-cyber-card: #101420;
+  --color-cyber-card-light: #161b2c;
   --color-cyber-accent: #6366f1; /* Indigo */
   --color-cyber-cyan: #06b6d4;   /* Cyan */
-  --color-cyber-purple: #a855f7; /* Purple */
+  --color-cyber-purple: #8b5cf6; /* Modern Purple */
   --color-cyber-green: #10b981;  /* Emerald Safe */
-  --color-cyber-yellow: #f59e0b; /* Amber Suspicious */
-  --color-cyber-red: #ef4444;    /* Red Danger */
-  --color-cyber-border: #1e293b;
+  --color-cyber-yellow: #f59e0b; /* Amber Caution */
+  --color-cyber-red: #f43f5e;    /* Rose Danger */
+  --color-cyber-border: #1e263d;
+  --color-cyber-border-light: #2a3452;
   --color-cyber-text-muted: #64748b;
 
-  /* Premium Box Shadows */
-  --shadow-cyber-glow-cyan: 0 0 15px rgba(6, 182, 212, 0.15);
-  --shadow-cyber-glow-purple: 0 0 15px rgba(168, 85, 247, 0.15);
-  --shadow-cyber-glow-red: 0 0 15px rgba(239, 68, 68, 0.15);
-  --shadow-cyber-glow-green: 0 0 15px rgba(16, 185, 129, 0.15);
+  /* Subtle Enterprise Box Glows */
+  --shadow-cyber-glow-cyan: 0 0 20px rgba(6, 182, 212, 0.18);
+  --shadow-cyber-glow-purple: 0 0 20px rgba(139, 92, 246, 0.18);
+  --shadow-cyber-glow-red: 0 0 20px rgba(244, 63, 94, 0.18);
+  --shadow-cyber-glow-green: 0 0 20px rgba(16, 185, 129, 0.18);
+  --shadow-cyber-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
 /* Custom Base Layer Styling */
@@ -33,31 +36,34 @@
     color: #f1f5f9;
     font-family: var(--font-sans);
     overflow-x: hidden;
+    letter-spacing: -0.01em;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     color: #ffffff;
+    letter-spacing: -0.02em;
   }
 }
 
-/* Glassmorphism utility classes */
+/* Glassmorphism & Card Utility Classes */
 .glass-panel {
-  background: rgba(18, 21, 32, 0.6);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(16, 20, 32, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .glass-panel-hover:hover {
-  background: rgba(18, 21, 32, 0.8);
-  border-color: rgba(99, 102, 241, 0.2);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+  background: rgba(22, 27, 44, 0.9);
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.8);
+  transform: translateY(-2px);
 }
 
-/* Custom Scrollbar for premium feel */
+/* Custom Scrollbar for sleek terminal look */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -66,8 +72,8 @@
   background: var(--color-cyber-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-cyber-card-light);
-  border-radius: 3px;
+  background: var(--color-cyber-border);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-cyber-accent);

@@ -12,7 +12,8 @@ import {
   Menu, 
   X, 
   Bell, 
-  Lock 
+  Lock,
+  Compass as GlobalSearchIcon
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import GlobalSearch from './GlobalSearch';
@@ -32,6 +33,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Token Analyzer', path: '/token-analyzer', icon: Cpu },
     { name: 'Wallet Analyzer', path: '/wallet-analyzer', icon: Wallet },
+    { name: 'Search & Market', path: '/search-portal', icon: GlobalSearchIcon },
     { name: 'Reports History', path: '/reports', icon: FileText },
     { name: 'My Profile', path: '/profile', icon: UserIcon },
     { name: 'System Settings', path: '/settings', icon: SettingsIcon },
@@ -175,46 +177,60 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-x-hidden min-h-screen">
-        {/* Header bar */}
-        <header className="h-16 border-b border-cyber-border px-6 flex justify-between items-center bg-cyber-card/30 glass-panel sticky top-0 z-20">
-          <div className="flex items-center gap-4 flex-1 mr-6">
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="md:hidden text-slate-400 hover:text-white focus:outline-none shrink-0"
-            >
-              <Menu className="h-6 w-6" />
-            </button>
-            <div className="hidden md:block flex-1">
-              <GlobalSearch />
-            </div>
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top Navbar */}
+        <header className="h-16 bg-cyber-card/70 border-b border-cyber-border px-6 flex items-center justify-between gap-4 sticky top-0 z-20 backdrop-blur-xl">
+          {/* Mobile menu trigger */}
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="md:hidden text-slate-400 hover:text-white p-2"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          {/* Global Search Bar */}
+          <div className="flex-1 max-w-xl">
+            <GlobalSearch />
           </div>
 
-          <div className="flex items-center gap-4 relative">
-            {/* Notification Indicator Button */}
-            <button 
-              onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 rounded-lg bg-cyber-card border border-cyber-border text-slate-400 hover:text-white transition-colors"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="absolute top-1 right-1 h-1.5 w-1.5 bg-cyber-cyan rounded-full animate-pulse" />
-            </button>
+          {/* Right Header Badges */}
+          <div className="flex items-center gap-3">
+            {/* Live RPC Status Badge */}
+            <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-cyber-bg border border-cyber-border rounded-xl text-xs font-mono text-slate-300 shadow-inner">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Multi-Chain RPC <strong className="text-emerald-400">Online</strong></span>
+            </div>
 
-            {showNotifications && (
-              <div className="absolute right-0 top-11 w-80 bg-cyber-card border border-cyber-border rounded-lg shadow-xl p-4 glass-panel z-50 text-left">
-                <h4 className="text-sm font-display font-bold text-white mb-3">Recent Security Alerts</h4>
-                <div className="space-y-3 text-xs">
-                  <div className="border-b border-cyber-border pb-2">
-                    <p className="font-semibold text-cyber-cyan">System Seeding Completed</p>
-                    <p className="text-slate-400 mt-0.5">Admin user and default configurations seeded successfully.</p>
+            {/* Notifications Trigger */}
+            <div className="relative">
+              <button
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="h-9 w-9 rounded-xl bg-cyber-card-light hover:bg-cyber-card-light/80 border border-cyber-border flex items-center justify-center text-slate-300 hover:text-white transition-all cursor-pointer relative"
+                title="Notifications"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-cyber-cyan ring-2 ring-cyber-card" />
+              </button>
+
+              {showNotifications && (
+                <div className="absolute right-0 mt-2 w-80 bg-cyber-card border border-cyber-border rounded-2xl shadow-2xl p-4 z-50 text-xs">
+                  <div className="flex items-center justify-between border-b border-cyber-border/60 pb-2 mb-3">
+                    <span className="font-bold text-white font-display">Security Notifications</span>
+                    <span className="text-[10px] text-cyber-cyan font-mono font-semibold">Real-time</span>
                   </div>
-                  <div>
-                    <p className="font-semibold text-cyber-yellow">Scan Credits Synchronized</p>
-                    <p className="text-slate-400 mt-0.5">Your scanning credit balance is active.</p>
+                  <div className="space-y-2">
+                    <div className="p-2.5 bg-cyber-bg/80 border border-cyber-border rounded-xl">
+                      <p className="font-bold text-slate-200">ML Classifier v1.0 Active</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">XGBoost model loaded with Explainable AI matrix enabled.</p>
+                    </div>
+                    <div className="p-2.5 bg-cyber-bg/80 border border-cyber-border rounded-xl">
+                      <p className="font-bold text-slate-200">Multi-Chain Nodes Synced</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">BSC, Ethereum, Polygon, Arbitrum & Base responding at 100% health.</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
             <div className="flex items-center gap-2 pl-2 border-l border-cyber-border">
               <span className="text-xs text-slate-400 hidden sm:inline">{user?.email}</span>

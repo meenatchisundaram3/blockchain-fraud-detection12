@@ -29,20 +29,33 @@ def autocomplete_search(
     
     # Check if this matches a blockchain address
     if EVM_ADDRESS_REGEX.match(query_term):
+        cg_enabled_setting = db.query(SystemSettings).filter(SystemSettings.key == "coingecko_api_enabled").first()
+        cg_enabled = cg_enabled_setting.value.lower() == "true" if cg_enabled_setting else False
+        cg_client = CoinGeckoClient(enabled=cg_enabled)
+        try:
+            token_info = cg_client.get_token_market_data(query_term)
+            token_name = token_info.get("name") or "Smart Contract"
+            token_symbol = token_info.get("symbol") or "EVM"
+            platform_label = token_info.get("platform", "EVM").replace("-", " ").title()
+        except Exception:
+            token_name = "Smart Contract"
+            token_symbol = "EVM"
+            platform_label = "EVM"
+
         return {
             "coins": [
                 {
                     "id": query_term,
-                    "name": f"Audit Target Contract",
-                    "symbol": "EVM",
+                    "name": f"{token_name} ({platform_label} Contract)",
+                    "symbol": token_symbol,
                     "market_cap_rank": None,
-                    "thumb": "https://placehold.co/32x32/a855f7/ffffff?text=0x",
+                    "thumb": f"https://placehold.co/32x32/a855f7/ffffff?text={token_symbol[:3]}",
                     "type": "contract"
                 },
                 {
                     "id": query_term,
-                    "name": f"Forensics Wallet audit",
-                    "symbol": "EVM",
+                    "name": f"Forensics Wallet Audit ({query_term[:6]}...{query_term[-4:]})",
+                    "symbol": "WALLET",
                     "market_cap_rank": None,
                     "thumb": "https://placehold.co/32x32/3b82f6/ffffff?text=0x",
                     "type": "wallet"
