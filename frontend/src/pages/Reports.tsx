@@ -47,18 +47,28 @@ const Reports: React.FC = () => {
     },
   });
 
-  const handleDownload = (reportId: string, ext: 'pdf' | 'csv') => {
-    const token = localStorage.getItem('token');
-    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-    const url = `${apiBase}/reports/${reportId}/${ext}?token=${token}`;
-    
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.setAttribute('download', `audit_report_${reportId}.${ext}`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownload = async (reportId: string, ext: 'pdf' | 'csv') => {
+    try {
+      const response = await api.get(`/reports/${reportId}/${ext}`, {
+        responseType: 'blob',
+      });
+      
+      const blob = new Blob([response.data], {
+        type: ext === 'pdf' ? 'application/pdf' : 'text/csv',
+      });
+      
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `audit_report_${reportId}.${ext}`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Download failed:', err);
+      alert('Failed to download audit report. Please check your network connection.');
+    }
   };
 
   const handleDelete = (reportId: string) => {

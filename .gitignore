@@ -42,5 +42,6 @@ npm-debug.log*
 .vscode/
 .idea/
 *.swp
-*.swo
-.DS_Store
+# Generated reports
+static/reports/*.pdf
+backend/static/reports/*.pdf

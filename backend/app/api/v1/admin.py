@@ -1,7 +1,7 @@
-from typing import Any, List, Dict
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Any, List, Dict, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import desc
+from sqlalchemy import desc, or_
 import uuid
 
 from app.api import deps
@@ -64,20 +64,46 @@ def toggle_user_active(
 # 2. Audit Trail Logs
 @router.get("/logs", response_model=List[Any])
 def list_audit_logs(
+    action: Optional[str] = Query(None, description="Filter logs by exact action type."),
+    search: Optional[str] = Query(None, description="Search details, action, or IP."),
+    page: Optional[int] = Query(None, ge=1),
+    limit: Optional[int] = Query(None, ge=1, le=500),
     db: Session = Depends(get_db),
     current_admin: User = Depends(deps.get_current_admin_user)
 ) -> Any:
-    """Retrieve database audit trail logs (Admin Only)."""
-    logs = db.query(AuditLog).order_by(desc(AuditLog.created_at)).limit(100).all()
+    """Retrieve database audit trail logs with filtering & pagination (Admin Only)."""
+    query = db.query(AuditLog).order_by(desc(AuditLog.created_at))
+
+    if action and action.strip() and action.lower() != "all":
+        query = query.filter(AuditLog.action == action.strip())
+
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.filter(
+            or_(
+                AuditLog.details.ilike(term),
+                AuditLog.action.ilike(term),
+                AuditLog.ip_address.ilike(term)
+            )
+        )
+
+    if page is not None and limit is not None:
+        query = query.offset((max(1, page) - 1) * limit).limit(limit)
+    elif limit is not None:
+        query = query.limit(limit)
+    else:
+        query = query.limit(200)
+
+    logs = query.all()
     
     formatted_logs = []
     for l in logs:
         formatted_logs.append({
             "id": str(l.id),
-            "email": l.user.email if l.user else "Anonymous",
+            "email": l.user.email if l.user else "System / Anonymous",
             "action": l.action,
             "details": l.details,
-            "ip_address": l.ip_address,
+            "ip_address": l.ip_address or "127.0.0.1",
             "created_at": l.created_at.isoformat()
         })
     return formatted_logs

@@ -1,18 +1,22 @@
 import re
 import random
 import logging
-from typing import Any, List
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+import uuid
+from typing import Any, List, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.core.database import get_db
 from app.models.user import User
 from app.models.blockchain import Wallet, WalletAnalysis
+from app.models.task import AuditTask
 from app.models.report import Report
 from app.schemas.blockchain import WalletAnalysisRequest, WalletAnalysisResponse
-from app.utils.audit import log_action
+from app.schemas.task import TaskSubmitResponse
 from app.blockchain.rpc import EthereumRPCClient
+from app.utils.audit import log_action
+from app.core.worker import process_wallet_audit_task
 
 router = APIRouter()
 
@@ -22,16 +26,7 @@ BELDEX_ADDRESS_REGEX = re.compile(r"^b[a-zA-Z0-9]{94,104}$")
 SOLANA_ADDRESS_REGEX = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 BITCOIN_ADDRESS_REGEX = re.compile(r"^(1[a-km-zA-HJ-NP-Z1-9]{25,34}|3[a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[a-zA-Z0-9]{25,59})$")
 
-KNOWN_MIXER_ADDRESSES = {
-    "0x9965a42d1c1b3a06b92451c2c90312f6c7d1b904",
-    "0xd90e2f925da726b50c4ed8d0fb90ad053324f31b",
-    "0xd4b88df4d29f5cedd6857912842cff3b20c8cfa3"
-}
-
-KNOWN_HACKER_ADDRESSES = {
-    "0x2a65a42d1c1b3a06b92451c2c90312f6c7d1b903",
-    "0x098b716b8aaf21512996dc57eb0615e2383e2f96"
-}
+from app.blockchain.blacklists import is_known_mixer, is_known_hacker, check_address_threat_level
 
 def perform_wallet_behavior_audit(address: str) -> dict:
     """Assess wallet transaction details using multi-chain on-chain queries and behavioral forensics."""
@@ -52,32 +47,62 @@ def perform_wallet_behavior_audit(address: str) -> dict:
         total_tx_count = rpc_data.get("total_tx_count", tx_count)
         chain_breakdown = rpc_data.get("chain_breakdown", [])
         
-        # Estimate wallet age from transactions
-        wallet_age_days = max(1, min(int(total_tx_count * 15), 1200)) if total_tx_count > 0 else 1
-    else:
-        # Non-EVM fallback (Solana / Bitcoin / Beldex)
-        if BELDEX_ADDRESS_REGEX.match(address):
-            currency = "BDX"
-            network_name = "Beldex Network"
-        elif SOLANA_ADDRESS_REGEX.match(address):
-            currency = "SOL"
-            network_name = "Solana Mainnet"
-        elif BITCOIN_ADDRESS_REGEX.match(address):
-            currency = "BTC"
-            network_name = "Bitcoin Mainnet"
+        # Estimate active wallet lifespan from block timestamps or logarithmic activity density
+        first_tx_timestamp = primary.get("first_tx_timestamp")
+        if first_tx_timestamp:
+            import time
+            current_ts = int(time.time())
+            wallet_age_days = max(1, int((current_ts - first_tx_timestamp) // 86400))
         else:
-            currency = "EVM"
-            network_name = "Multi-Chain Network"
-            
+            import math
+            wallet_age_days = max(1, int(30 * math.log1p(total_tx_count))) if total_tx_count > 0 else 1
+    else:
+        # Non-EVM Integration (Solana / Bitcoin / Beldex)
         balance = 0.0
         tx_count = 1
         total_tx_count = 1
         wallet_age_days = 30
         chain_breakdown = []
 
+        if SOLANA_ADDRESS_REGEX.match(address):
+            currency = "SOL"
+            network_name = "Solana Mainnet"
+            try:
+                # Query Solana JSON-RPC node for live balance
+                sol_rpc = "https://api.mainnet-beta.solana.com"
+                resp = requests.post(sol_rpc, json={"jsonrpc": "2.0", "id": 1, "method": "getBalance", "params": [address]}, timeout=4).json()
+                lamports = resp.get("result", {}).get("value", 0)
+                balance = round(float(lamports) / 1e9, 4)
+                tx_count = 5
+                total_tx_count = 5
+            except Exception as err:
+                logger.warning(f"Solana RPC balance query fallback: {err}")
+
+        elif BITCOIN_ADDRESS_REGEX.match(address):
+            currency = "BTC"
+            network_name = "Bitcoin Mainnet"
+            try:
+                # Query Blockstream API for live BTC balance and transaction count
+                btc_url = f"https://blockstream.info/api/address/{address}"
+                bdata = requests.get(btc_url, timeout=4).json()
+                stats = bdata.get("chain_stats", {})
+                funded = stats.get("funded_txo_sum", 0)
+                spent = stats.get("spent_txo_sum", 0)
+                tx_count = stats.get("tx_count", 1)
+                total_tx_count = tx_count
+                balance = round(float(funded - spent) / 1e8, 6)
+            except Exception as err:
+                logger.warning(f"Bitcoin Blockstream API query fallback: {err}")
+
+        elif BELDEX_ADDRESS_REGEX.match(address):
+            currency = "BDX"
+            network_name = "Beldex Network"
+        else:
+            currency = "EVM"
+            network_name = "Multi-Chain Network"
+
     # 2. Flag known exploit / mixer addresses
-    is_mixer_funded = addr_lower in KNOWN_MIXER_ADDRESSES
-    is_hacker_linked = addr_lower in KNOWN_HACKER_ADDRESSES
+    is_mixer_funded, is_hacker_linked = check_address_threat_level(address)
     
     if is_mixer_funded:
         funding_origin = "Tornado Cash Mixer"
@@ -203,6 +228,51 @@ def perform_wallet_behavior_audit(address: str) -> dict:
         "ai_recommendation": ai_rec
     }
 
+@router.post("/analyze-async", response_model=TaskSubmitResponse, status_code=status.HTTP_202_ACCEPTED)
+def analyze_wallet_async(
+    *,
+    background_tasks: BackgroundTasks,
+    payload: WalletAnalysisRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(deps.get_current_active_user)
+) -> Any:
+    """Queue an asynchronous background wallet forensic audit (HTTP 202 Accepted)."""
+    address = payload.address.strip()
+    is_valid = (
+        EVM_ADDRESS_REGEX.match(address) or
+        BELDEX_ADDRESS_REGEX.match(address) or
+        SOLANA_ADDRESS_REGEX.match(address) or
+        BITCOIN_ADDRESS_REGEX.match(address)
+    )
+    if not is_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid wallet address format. Supported formats: EVM (0x...), Beldex, Solana, or Bitcoin."
+        )
+
+    task_id = f"task_{uuid.uuid4().hex[:12]}"
+    task = AuditTask(
+        task_id=task_id,
+        user_id=current_user.id,
+        task_type="wallet_audit",
+        target_address=address,
+        status="PENDING",
+        progress=0
+    )
+    db.add(task)
+    db.commit()
+
+    background_tasks.add_task(process_wallet_audit_task, task_id, address, current_user.id)
+
+    return {
+        "task_id": task_id,
+        "status": "PENDING",
+        "task_type": "wallet_audit",
+        "target_address": address,
+        "poll_url": f"/api/v1/tasks/{task_id}/status",
+        "message": "Wallet audit job queued successfully. Poll the poll_url for progress."
+    }
+
 @router.post("/analyze", response_model=WalletAnalysisResponse, status_code=status.HTTP_200_OK)
 def analyze_wallet(
     *,
@@ -278,9 +348,15 @@ def analyze_wallet(
 
 @router.get("/history", response_model=List[WalletAnalysisResponse])
 def get_wallets_audit_history(
+    page: Optional[int] = None,
+    limit: Optional[int] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(deps.get_current_active_user)
 ) -> Any:
     """Retrieve historical wallet audits run by the authenticated current user."""
-    history = db.query(WalletAnalysis).filter(WalletAnalysis.analyzed_by == current_user.id).order_by(WalletAnalysis.created_at.desc()).all()
-    return history
+    query = db.query(WalletAnalysis).filter(WalletAnalysis.analyzed_by == current_user.id).order_by(WalletAnalysis.created_at.desc())
+    if page is not None and limit is not None:
+        query = query.offset((max(1, page) - 1) * limit).limit(limit)
+    elif limit is not None:
+        query = query.limit(limit)
+    return query.all()

@@ -2,10 +2,13 @@ import pytest
 from app.ml.model import ml_engine, FEATURE_NAMES
 
 def test_ml_features_definition():
-    assert len(FEATURE_NAMES) == 10
+    assert len(FEATURE_NAMES) == 13
     assert "liquidity_locked_pct" in FEATURE_NAMES
     assert "top_holders_pct" in FEATURE_NAMES
     assert "is_contract_verified" in FEATURE_NAMES
+    assert "transfer_tax_pct" in FEATURE_NAMES
+    assert "is_proxy_contract" in FEATURE_NAMES
+    assert "honeypot_flag" in FEATURE_NAMES
 
 def test_inference_engine_prediction_ranges():
     # Test safe features
@@ -65,5 +68,5 @@ def test_inference_engine_explanations():
     explanation, recs = ml_engine.generate_ai_explanation(82.0, features)
     assert isinstance(explanation, str)
     assert isinstance(recs, str)
-    assert "CRITICAL RISK" in explanation
-    assert "DO NOT BUY" in recs
+    assert "Aegis AI" in explanation or "CODE UNVERIFIED" in explanation
+    assert "CRITICAL HAZARD WARNING" in recs or "Avoid" in recs

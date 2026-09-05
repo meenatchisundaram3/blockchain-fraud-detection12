@@ -81,6 +81,7 @@ class FavoriteCoin(Base):
     name = Column(String, nullable=False)
     symbol = Column(String, nullable=False)
     logo_url = Column(String, nullable=True)
+    last_risk_score = Column(Float, default=0.0, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     user = relationship("User", back_populates="favorite_coins")
@@ -97,3 +98,22 @@ class RecentSearch(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     user = relationship("User", back_populates="recent_searches")
+
+
+class WatchlistAlert(Base):
+    __tablename__ = "watchlist_alerts"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    token_address = Column(String, nullable=False)
+    token_name = Column(String, nullable=False)
+    token_symbol = Column(String, nullable=False)
+    old_risk_score = Column(Float, nullable=False)
+    new_risk_score = Column(Float, nullable=False)
+    score_delta = Column(Float, nullable=False)
+    severity = Column(String, default="warning", nullable=False)  # "critical", "warning", "info"
+    message = Column(String, nullable=False)
+    is_read = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    user = relationship("User", backref="alerts")

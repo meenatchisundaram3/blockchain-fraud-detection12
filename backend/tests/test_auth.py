@@ -144,3 +144,77 @@ def test_change_password(client):
         json={"email": email, "password": new_password}
     )
     assert login_new.status_code == 200
+
+def test_refresh_token_flow(client):
+    email = "refreshuser@example.com"
+    password = "password123"
+    client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": password, "full_name": "Refresh User"},
+    )
+    login_resp = client.post(
+        "/api/v1/auth/login/json",
+        json={"email": email, "password": password}
+    )
+    assert login_resp.status_code == 200
+    login_data = login_resp.json()
+    assert "access_token" in login_data
+    assert "refresh_token" in login_data
+    refresh_token = login_data["refresh_token"]
+
+    # Call /auth/refresh using request body
+    refresh_resp = client.post(
+        "/api/v1/auth/refresh",
+        json={"refresh_token": refresh_token}
+    )
+    assert refresh_resp.status_code == 200
+    new_data = refresh_resp.json()
+    assert "access_token" in new_data
+    assert "refresh_token" in new_data
+    new_access_token = new_data["access_token"]
+
+    # Test the new access token can query profile
+    profile_resp = client.get(
+        "/api/v1/auth/profile",
+        headers={"Authorization": f"Bearer {new_access_token}"}
+    )
+    assert profile_resp.status_code == 200
+    assert profile_resp.json()["email"] == email
+
+def test_refresh_token_invalid(client):
+    resp = client.post(
+        "/api/v1/auth/refresh",
+        json={"refresh_token": "invalid.jwt.token"}
+    )
+    assert resp.status_code == 401
+
+    resp_empty = client.post(
+        "/api/v1/auth/refresh",
+        json={}
+    )
+    assert resp_empty.status_code == 401
+
+def test_refresh_token_cannot_be_used_as_access_token(client):
+    email = "typeduser@example.com"
+    password = "password123"
+    client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": password, "full_name": "Typed User"},
+    )
+    login_resp = client.post(
+        "/api/v1/auth/login/json",
+        json={"email": email, "password": password}
+    )
+    refresh_token = login_resp.json()["refresh_token"]
+
+    # Using refresh token as bearer access token must fail
+    resp = client.get(
+        "/api/v1/auth/profile",
+        headers={"Authorization": f"Bearer {refresh_token}"}
+    )
+    assert resp.status_code == 401
+
+def test_logout_flow(client):
+    logout_resp = client.post("/api/v1/auth/logout")
+    assert logout_resp.status_code == 200
+    assert "Successfully logged out" in logout_resp.json()["detail"]

@@ -231,14 +231,20 @@ class CoinGeckoClient:
                 "pepe": {"name": "Pepe", "symbol": "PEPE", "price": 0.0000085, "rank": 22, "network": "Ethereum ERC20", "addr": "0x6982508145454ce325ddbe47a25d4ec3d2311933"},
             }
             
-            coin = coin_map.get(coin_id.lower(), {
-                "name": coin_id.capitalize(),
-                "symbol": coin_id[:3].upper(),
-                "price": round(random.uniform(0.01, 100.0), 4),
-                "rank": random.randint(10, 500),
-                "network": "Ethereum ERC20",
-                "addr": f"0x{coin_id[:4].lower()}3982508145454ce325ddbe47a25d4ec3d{coin_id[-4:].lower()}"
-            })
+            if coin_id.lower() not in coin_map:
+                import hashlib
+                h = hashlib.sha256(coin_id.lower().encode()).hexdigest()
+                mock_addr = "0x" + h[:40]
+                coin = {
+                    "name": coin_id.capitalize(),
+                    "symbol": coin_id[:3].upper(),
+                    "price": round(random.uniform(0.01, 100.0), 4),
+                    "rank": random.randint(10, 500),
+                    "network": "Ethereum ERC20",
+                    "addr": mock_addr
+                }
+            else:
+                coin = coin_map[coin_id.lower()]
 
             pct_changes = {
                 "price_change_percentage_1h_in_currency": {"usd": round(random.uniform(-5.0, 5.0), 2)},

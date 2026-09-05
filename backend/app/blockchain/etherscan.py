@@ -62,4 +62,7 @@ class EtherscanClient:
             "wallet_distribution_entropy": round(random.uniform(1.5, 9.5), 2),
             "buy_sell_ratio": round(random.uniform(0.5, 5.0), 2),
             "tx_count_24h": random.randint(10, 5000),
+            "transfer_tax_pct": round(random.uniform(0.0, 15.0), 1) if is_locked else round(random.uniform(15.0, 90.0), 1),
+            "is_proxy_contract": random.choice([True, False]) if not is_renounced else False,
+            "honeypot_flag": True if not is_locked and dev_holdings_pct > 40.0 else False
         }

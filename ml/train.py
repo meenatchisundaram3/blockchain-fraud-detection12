@@ -27,7 +27,10 @@ def train_and_evaluate_models() -> None:
         "buy_sell_ratio",
         "is_contract_verified",
         "tx_count_24h",
-        "is_renounced_ownership"
+        "is_renounced_ownership",
+        "transfer_tax_pct",
+        "is_proxy_contract",
+        "honeypot_flag"
     ]
     
     X = df[feature_names]
@@ -67,7 +70,7 @@ def train_and_evaluate_models() -> None:
         f1 = f1_score(y_test, y_pred)
         auc = roc_auc_score(y_test, y_proba)
 
-        results[name] = {
+        results[name] = {           
             "Accuracy": acc,
             "Precision": prec,
             "Recall": rec,

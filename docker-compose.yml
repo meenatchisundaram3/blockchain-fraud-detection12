@@ -1,32 +1,69 @@
 version: '3.8'
 
 services:
+  # 1. Redis In-Memory Cache & Rate Limiting Broker
+  redis:
+    image: redis:7-alpine
+    container_name: blockchain_fraud_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - fraud_net
+
+  # 2. FastAPI Intelligence Engine (4 Uvicorn Workers)
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    container_name: blockchain_fraud_backend
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
     ports:
       - "8000:8000"
     volumes:
-      # Persist SQLite databases
+      # Persistent SQLite database & reports directory
       - backend_data:/workspace/data
-      # Mount ML models directory
-      - ./ml/models:/workspace/ml/models
+      # Mount active ML models directory
+      - ./ml/models:/workspace/ml/models:ro
     environment:
+      - ENVIRONMENT=production
       - DATABASE_URL=sqlite:////workspace/data/blockchain_fraud_detection.db
+      - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=3782b13ca679201f9c8d506ab15d862804b49202164c478a8bc8f9b9f71c4c8d
-      - ACCESS_TOKEN_EXPIRE_MINUTES=30
-    restart: always
+      - ACCESS_TOKEN_EXPIRE_MINUTES=60
+      - REFRESH_TOKEN_EXPIRE_DAYS=7
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - fraud_net
 
+  # 3. React Frontend (Multi-stage Nginx Reverse Proxy)
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    container_name: blockchain_fraud_frontend
+    restart: unless-stopped
     ports:
       - "80:80"
     depends_on:
       - backend
-    restart: always
+    networks:
+      - fraud_net
 
 volumes:
   backend_data:
+  redis_data:
+
+networks:
+  fraud_net:
+    driver: bridge

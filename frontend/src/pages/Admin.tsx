@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Sliders, Cpu, FileText, CheckCircle, ToggleLeft, ToggleRight, Loader2, Save } from 'lucide-react';
-
+import { 
+  Users, Sliders, Cpu, FileText, CheckCircle, ToggleLeft, ToggleRight, Loader2, Save,
+  Download, Search, Filter, ChevronLeft, ChevronRight 
+} from 'lucide-react';
 
 import DashboardLayout from '../components/DashboardLayout';
 import { api } from '../services/api';
@@ -47,6 +49,12 @@ const Admin: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'users' | 'settings' | 'models' | 'logs'>('users');
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  // Audit log filtering & pagination states
+  const [logSearch, setLogSearch] = useState('');
+  const [logActionFilter, setLogActionFilter] = useState('all');
+  const [logPage, setLogPage] = useState(1);
+  const logLimit = 15;
+
   // Queries
   const { data: users, isLoading: usersLoading } = useQuery<UserItem[]>({
     queryKey: ['admin-users'],
@@ -76,13 +84,52 @@ const Admin: React.FC = () => {
   });
 
   const { data: logs, isLoading: logsLoading } = useQuery<AuditLogItem[]>({
-    queryKey: ['admin-logs'],
+    queryKey: ['admin-logs', logActionFilter, logSearch, logPage],
     queryFn: async () => {
-      const response = await api.get<AuditLogItem[]>('/admin/logs');
+      const params = new URLSearchParams();
+      if (logActionFilter !== 'all') params.append('action', logActionFilter);
+      if (logSearch.trim()) params.append('search', logSearch.trim());
+      params.append('page', String(logPage));
+      params.append('limit', String(logLimit));
+
+      const response = await api.get<AuditLogItem[]>(`/admin/logs?${params.toString()}`);
       return response.data;
     },
     enabled: activeTab === 'logs',
   });
+
+  // Export audit logs as JSON file
+  const handleExportLogs = () => {
+    if (!logs || logs.length === 0) return;
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(logs, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute('href', dataStr);
+    downloadAnchor.setAttribute('download', `audit_trail_logs_${new Date().toISOString().slice(0, 10)}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  };
+
+  // Helper for action badge coloring
+  const getActionBadgeClass = (action: string) => {
+    switch (action.toLowerCase()) {
+      case 'user_login':
+      case 'user_login_json':
+        return 'bg-cyber-cyan/10 text-cyber-cyan border-cyber-cyan/30';
+      case 'token_audit':
+        return 'bg-cyber-purple/10 text-cyber-purple border-cyber-purple/30';
+      case 'wallet_audit':
+        return 'bg-blue-500/10 text-blue-400 border-blue-500/30';
+      case 'user_register':
+        return 'bg-cyber-green/10 text-cyber-green border-cyber-green/30';
+      case 'toggle_user_active':
+        return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+      case 'update_setting':
+        return 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30';
+      default:
+        return 'bg-slate-800 text-slate-300 border-slate-700';
+    }
+  };
 
   // Mutations
   const toggleUserMutation = useMutation<void, any, string>({
@@ -281,12 +328,7 @@ const Admin: React.FC = () => {
               ) : (
                 <div className="grid md:grid-cols-3 gap-6">
                   {models?.map((m) => (
-                    <div 
-                      key={m.name} 
-                      className={`glass-panel p-5 rounded-xl border flex flex-col justify-between ${
-                        m.status === 'Active' ? 'border-cyber-cyan/50 shadow-cyber-glow-cyan' : 'border-cyber-border'
-                      }`}
-                    >
+                    <div key={m.name} className="p-4 bg-cyber-card-light/40 rounded-lg border border-cyber-border flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-start mb-3">
                           <h4 className="font-display font-bold text-sm text-white leading-tight">{m.name}</h4>
@@ -326,36 +368,117 @@ const Admin: React.FC = () => {
           {/* Tab 4: Logs */}
           {activeTab === 'logs' && (
             <div>
-              <h3 className="font-display font-bold text-lg text-white mb-4">Audit Trail Logs</h3>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                <div>
+                  <h3 className="font-display font-bold text-lg text-white">Audit Trail Logs</h3>
+                  <p className="text-slate-400 text-xs mt-0.5">Filterable event timeline of system authorizations and blockchain scans.</p>
+                </div>
+                <button
+                  onClick={handleExportLogs}
+                  disabled={!logs || logs.length === 0}
+                  className="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-cyber-border flex items-center gap-2 transition-all disabled:opacity-50"
+                >
+                  <Download className="h-3.5 w-3.5 text-cyber-cyan" /> Export JSON
+                </button>
+              </div>
+
+              {/* Filters Bar */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div className="sm:col-span-2 relative">
+                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                  <input
+                    type="text"
+                    value={logSearch}
+                    onChange={(e) => { setLogSearch(e.target.value); setLogPage(1); }}
+                    placeholder="Search logs by keyword, details, or IP address..."
+                    className="w-full bg-cyber-bg border border-cyber-border rounded-lg pl-9 pr-4 py-2 text-xs text-white focus:outline-none focus:border-cyber-cyan transition-colors"
+                  />
+                </div>
+                <div className="relative">
+                  <Filter className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                  <select
+                    value={logActionFilter}
+                    onChange={(e) => { setLogActionFilter(e.target.value); setLogPage(1); }}
+                    className="w-full bg-cyber-bg border border-cyber-border rounded-lg pl-9 pr-4 py-2 text-xs text-white focus:outline-none focus:border-cyber-cyan transition-colors appearance-none cursor-pointer"
+                  >
+                    <option value="all">All Action Events</option>
+                    <option value="user_login">User Login (OAuth2)</option>
+                    <option value="user_login_json">User Login (JSON)</option>
+                    <option value="user_register">User Registered</option>
+                    <option value="token_audit">Token Audits</option>
+                    <option value="wallet_audit">Wallet Audits</option>
+                    <option value="toggle_user_active">Account Toggled</option>
+                    <option value="update_setting">Settings Modified</option>
+                  </select>
+                </div>
+              </div>
+
               {logsLoading ? (
                 <div className="py-12 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-cyber-purple" /></div>
               ) : (
-                <div className="overflow-x-auto max-h-[400px]">
-                  <table className="w-full text-left border-collapse text-[11px] font-mono">
-                    <thead>
-                      <tr className="border-b border-cyber-border text-xs text-cyber-text-muted pb-2">
-                        <th className="pb-3">Timestamp</th>
-                        <th className="pb-3">User</th>
-                        <th className="pb-3">Action</th>
-                        <th className="pb-3">Details</th>
-                        <th className="pb-3 text-right">IP Address</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-cyber-border/40">
-                      {logs?.map((l) => (
-                        <tr key={l.id} className="hover:bg-cyber-card-light/5 text-slate-300">
-                          <td className="py-3 font-semibold text-slate-400">
-                            {new Date(l.created_at).toLocaleDateString()} {new Date(l.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </td>
-                          <td className="py-3 text-slate-200">{l.email}</td>
-                          <td className="py-3 font-bold uppercase tracking-wider text-cyber-purple">{l.action}</td>
-                          <td className="py-3 text-slate-300 max-w-xs truncate" title={l.details}>{l.details}</td>
-                          <td className="py-3 text-right text-slate-400">{l.ip_address || 'Internal'}</td>
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-[11px] font-mono">
+                      <thead>
+                        <tr className="border-b border-cyber-border text-xs text-cyber-text-muted pb-2">
+                          <th className="pb-3">Timestamp</th>
+                          <th className="pb-3">User</th>
+                          <th className="pb-3">Action Type</th>
+                          <th className="pb-3">Event Details</th>
+                          <th className="pb-3 text-right">IP Address</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-cyber-border/40">
+                        {logs && logs.length > 0 ? (
+                          logs.map((l) => (
+                            <tr key={l.id} className="hover:bg-cyber-card-light/10 text-slate-300 transition-colors">
+                              <td className="py-3 font-semibold text-slate-400 whitespace-nowrap">
+                                {new Date(l.created_at).toLocaleDateString()} {new Date(l.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </td>
+                              <td className="py-3 text-slate-200 font-sans">{l.email}</td>
+                              <td className="py-3">
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${getActionBadgeClass(l.action)}`}>
+                                  {l.action}
+                                </span>
+                              </td>
+                              <td className="py-3 text-slate-300 max-w-sm truncate" title={l.details}>
+                                {l.details}
+                              </td>
+                              <td className="py-3 text-right text-slate-400 whitespace-nowrap">{l.ip_address || '127.0.0.1'}</td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={5} className="py-8 text-center text-slate-500 font-sans text-xs">
+                              No audit records match the query criteria.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Pagination Controls */}
+                  <div className="flex justify-between items-center mt-4 pt-3 border-t border-cyber-border text-xs text-slate-400">
+                    <span>Showing Page {logPage} (Max {logLimit} logs / page)</span>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setLogPage((p) => Math.max(1, p - 1))}
+                        disabled={logPage === 1}
+                        className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition-colors"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => setLogPage((p) => p + 1)}
+                        disabled={!logs || logs.length < logLimit}
+                        className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition-colors"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </>
               )}
             </div>
           )}

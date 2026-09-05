@@ -249,7 +249,10 @@ def get_coin_details(
                 "buy_sell_ratio": contract_data["buy_sell_ratio"],
                 "is_contract_verified": is_verified,
                 "tx_count_24h": contract_data["tx_count_24h"],
-                "is_renounced_ownership": contract_data["is_renounced_ownership"]
+                "is_renounced_ownership": contract_data["is_renounced_ownership"],
+                "transfer_tax_pct": contract_data.get("transfer_tax_pct", 0.0),
+                "is_proxy_contract": contract_data.get("is_proxy_contract", False),
+                "honeypot_flag": contract_data.get("honeypot_flag", False)
             }
 
             risk_score, rug_prob, fraud_prob = ml_engine.predict_token_risk(features)
@@ -342,15 +345,25 @@ def get_coin_details(
             created_date = f"{random.randint(5, 730)} days ago"
             
             # Narrative builder
-            if risk_score > 75:
-                explanation = f"CRITICAL WARNING: The smart contract for {name} ({symbol}) shows severe risk of centralization or lockouts. Whales/devs control {whale_concentration}% of the supply. Liquidity lock state is weak ({liquidity_lock_status}), posing a high risk of exit dump or liquidity drain."
-                recommendation = "AVOID. Extreme risk of capital loss or contract honeypot restrictions."
-            elif risk_score > 40:
-                explanation = f"MODERATE WARNING: {name} ({symbol}) displays some warning signs. Whales control {whale_concentration}% of the supply. The developer holdings are at {developer_ownership}. While trading is active, there are elevated vectors for market manipulation."
-                recommendation = "EXERCISE CAUTION. Limit transaction size and monitor developer wallet transfers."
+            checks = []
+            if is_contract_verified:
+                checks.append(f"CODE VERIFIED: {name} smart contract code is verified and published.")
             else:
-                explanation = f"HEALTHY TOKEN: {name} ({symbol}) displays strong metrics. Whale concentration is low ({whale_concentration}%), liquidity is locked ({liquidity_lock_status}), and wallet distribution is decentralized."
-                recommendation = "Safe to trade. Standard market volatility applies."
+                checks.append(f"CODE UNVERIFIED: {name} contract code is unverified, presenting backdoor risks.")
+                
+            checks.append(f"LIQUIDITY LOCK: Pool liquidity is at {liquidity_lock_status}, determining capital exit safety.")
+            checks.append(f"DEVELOPER SHARE: Creator allocation controls {developer_ownership} of the circulating float.")
+            checks.append(f"WHALE RATIO: Top holder concentration accumulates {whale_concentration}% of total supply.")
+            checks.append(f"TIMELINE: Token was created {created_date}.")
+            
+            explanation = f"Aegis AI has completed a multi-parameter search audit check for {name} ({symbol}). Overall risk rating is evaluated at {risk_score}/100. " + " | ".join(checks)
+            
+            if risk_score > 75:
+                recommendation = f"AVOID INVESTMENT: Critical hazard flags detected. High dumping potential and weak pool lock parameters make {symbol} highly risky."
+            elif risk_score > 40:
+                recommendation = f"EXERCISE CAUTION: Moderate warning indicators present. Monitor whale movements and limit purchase sizes to avoid manipulation blocks."
+            else:
+                recommendation = f"SAFE STATUS: Strong on-chain parameters. Whale concentration is decentralized and token float behaves securely."
         else:
             # Layer 1 Native Asset (like BTC, ETH, SOL, ADA, DOT, DOGE)
             rank = coin_data.get("market_cap_rank") or 1000

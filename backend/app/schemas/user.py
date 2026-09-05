@@ -32,11 +32,16 @@ class UserResponse(UserBase):
 # JWT Token schemas
 class TokenSchema(BaseModel):
     access_token: str
+    refresh_token: Optional[str] = None
     token_type: str = "bearer"
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: Optional[str] = None
 
 class TokenPayload(BaseModel):
     sub: Optional[str] = None
     exp: Optional[int] = None
+    type: Optional[str] = None
 
 # Password action schemas
 class PasswordChange(BaseModel):

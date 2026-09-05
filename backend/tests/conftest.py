@@ -5,6 +5,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.main import app
 from app.core.database import Base, get_db
+from app.core.limiter import limiter
 
 # Create an in-memory or file-based SQLite database for tests
 SQLALCHEMY_DATABASE_URL = "sqlite:///./test.db"
@@ -16,6 +17,8 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_db():
+    # Disable rate limits for test suite runs
+    limiter.enabled = False
     # Create the tables
     Base.metadata.create_all(bind=engine)
     yield

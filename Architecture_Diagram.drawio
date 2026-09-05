@@ -1,0 +1,63 @@
+<mxfile host="app.diagrams.net" modified="2026-08-29T18:45:00.000Z" agent="Mozilla/5.0" version="21.0.0" type="device">
+  <diagram id="AegisAI_Arch" name="Aegis AI System Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#f8fafc" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Tier 1: Client / Presentation -->
+        <mxCell id="t1" value="1. PRESENTATION &amp; CLIENT TIER&#xa;(React 18 + Vite + TypeScript)&#xa;&#xa;• Executive Security Dashboard&#xa;• Smart Contract Token Analyzer&#xa;• Wallet Forensic Tracer&#xa;• Watchlist &amp; Alert Management&#xa;• Admin Governance &amp; Audit Trail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2fe;strokeColor=#0284c7;strokeWidth=2;fontSize=12;fontFamily=Times New Roman;fontColor=#0f172a;align=left;spacingLeft=15;verticalAlign=top;spacingTop=10;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="100" width="280" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 2: Security & API Gateway -->
+        <mxCell id="t2" value="2. SECURITY &amp; API GATEWAY TIER&#xa;(FastAPI + Uvicorn Async)&#xa;&#xa;• REST API Gateway Router&#xa;• JWT Dual-Token (Access + Refresh)&#xa;• SlowAPI Rate Limiter &amp; DDoS Guard&#xa;• CORS &amp; Security Headers&#xa;• Audit Log Event Interceptor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#7c3aed;strokeWidth=2;fontSize=12;fontFamily=Times New Roman;fontColor=#0f172a;align=left;spacingLeft=15;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="440" y="100" width="280" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 3: Blockchain Extraction -->
+        <mxCell id="t3" value="3. BLOCKCHAIN EXTRACTION TIER&#xa;(Multi-Chain RPC + APIs)&#xa;&#xa;• Multi-Chain RPC (eth_getCode)&#xa;• Supported: ETH, BSC, Polygon, Arb, Base&#xa;• Etherscan Explorer Source API&#xa;• CoinGecko DEX Volume &amp; Liquidity&#xa;• Tornado Cash Mixer Tracker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontSize=12;fontFamily=Times New Roman;fontColor=#0f172a;align=left;spacingLeft=15;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="100" width="290" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 4: ML Core -->
+        <mxCell id="t4" value="4. AI / ML FORENSICS CORE&#xa;(Scikit-Learn Random Forest Champion)&#xa;&#xa;• 13-Feature Empirical Feature Pipeline&#xa;• Random Forest Model (1.000 F1 / AUC)&#xa;• Explainable AI (XAI) Attribution Engine&#xa;• Honeypot &amp; Transfer Tax Detection&#xa;• Wallet Behavioral Heuristics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=2;fontSize=12;fontFamily=Times New Roman;fontColor=#0f172a;align=left;spacingLeft=15;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="150" y="340" width="370" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 5: Persistence & Service -->
+        <mxCell id="t5" value="5. DATA PERSISTENCE &amp; SERVICE TIER&#xa;(Database &amp; Executive PDF Engine)&#xa;&#xa;• SQLAlchemy ORM (PostgreSQL / SQLite)&#xa;• Async Background Worker (HTTP 202)&#xa;• ReportLab Executive PDF Generator&#xa;• NumberedCanvas Dynamic Page Watermark&#xa;• Watchlist Risk Drift Evaluation Engine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe4e6;strokeColor=#e11d48;strokeWidth=2;fontSize=12;fontFamily=Times New Roman;fontColor=#0f172a;align=left;spacingLeft=15;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="640" y="340" width="370" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Output Tier -->
+        <mxCell id="out" value="SYSTEM OUTPUT &amp; AUDITOR DELIVERABLES&#xa;• 0–100 Normalized Fraud Risk Rating Index | Honeypot &amp; Rug-Pull Probabilities&#xa;• Explainable AI Human-Readable Action Directives &amp; Security Breakdown&#xa;• Executive Dark Navy Dated PDF Dossiers with Confidential Watermarks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Times New Roman;fontColor=#0f172a;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="580" width="660" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Connecting Arrows -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0284c7;strokeWidth=2;" edge="1" parent="1" source="t1" target="t2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7c3aed;strokeWidth=2;" edge="1" parent="1" source="t2" target="t3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;entryX=0.85;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3" target="t4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="975" y="310" />
+              <mxPoint x="465" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16a34a;strokeWidth=2;" edge="1" parent="1" source="t4" target="t5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#e11d48;strokeWidth=2;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t5" target="out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

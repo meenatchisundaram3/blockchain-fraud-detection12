@@ -1,4 +1,4 @@
-Active Model: Logistic Regression
+Active Model: Random Forest
 --- Metrics ---
 Accuracy: 1.000000
 Precision: 1.000000

@@ -1,24 +1,68 @@
 import re
-from typing import Any, List
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+import uuid
+from typing import Any, List, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.core.database import get_db
 from app.models.user import User
 from app.models.blockchain import Token, TokenAnalysis
+from app.models.task import AuditTask
 from app.models.admin import SystemSettings
 from app.models.report import Report
 from app.schemas.blockchain import TokenAnalysisRequest, TokenAnalysisResponse
+from app.schemas.task import TaskSubmitResponse
 from app.blockchain.etherscan import EtherscanClient
 from app.blockchain.coingecko import CoinGeckoClient
+from app.blockchain.rpc import EthereumRPCClient
 from app.ml.model import ml_engine
 from app.utils.audit import log_action
+from app.core.worker import process_token_audit_task
 
 router = APIRouter()
 
 # Regular expression to validate standard EVM contract addresses (42-character hex)
 EVM_ADDRESS_REGEX = re.compile(r"^0x[a-fA-F0-9]{40}$")
+
+@router.post("/analyze-async", response_model=TaskSubmitResponse, status_code=status.HTTP_202_ACCEPTED)
+def analyze_token_async(
+    *,
+    background_tasks: BackgroundTasks,
+    payload: TokenAnalysisRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(deps.get_current_active_user)
+) -> Any:
+    """Queue an asynchronous background token audit (HTTP 202 Accepted)."""
+    address = payload.address.strip()
+    if not EVM_ADDRESS_REGEX.match(address):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid smart contract address format. Must be a 42-character hexadecimal string starting with '0x'."
+        )
+
+    task_id = f"task_{uuid.uuid4().hex[:12]}"
+    task = AuditTask(
+        task_id=task_id,
+        user_id=current_user.id,
+        task_type="token_audit",
+        target_address=address,
+        status="PENDING",
+        progress=0
+    )
+    db.add(task)
+    db.commit()
+
+    background_tasks.add_task(process_token_audit_task, task_id, address, current_user.id)
+
+    return {
+        "task_id": task_id,
+        "status": "PENDING",
+        "task_type": "token_audit",
+        "target_address": address,
+        "poll_url": f"/api/v1/tasks/{task_id}/status",
+        "message": "Token audit job queued successfully. Poll the poll_url for progress."
+    }
 
 @router.post("/analyze", response_model=TokenAnalysisResponse, status_code=status.HTTP_200_OK)
 def analyze_token(
@@ -48,6 +92,10 @@ def analyze_token(
     # 3. Initialize clients
     es_client = EtherscanClient(enabled=es_enabled)
     cg_client = CoinGeckoClient(enabled=cg_enabled)
+    rpc_client = EthereumRPCClient()
+
+    # Verify if address has compiled bytecode deployed on-chain
+    is_contract, deployed_chain = rpc_client.check_is_contract_deployed(address)
 
     # 4. Fetch market metadata from multi-chain CoinGecko / DEX resolution
     market_data = cg_client.get_token_market_data(address)
@@ -85,7 +133,10 @@ def analyze_token(
         "buy_sell_ratio": contract_data["buy_sell_ratio"],
         "is_contract_verified": is_verified,
         "tx_count_24h": contract_data["tx_count_24h"],
-        "is_renounced_ownership": contract_data["is_renounced_ownership"]
+        "is_renounced_ownership": contract_data["is_renounced_ownership"],
+        "transfer_tax_pct": contract_data.get("transfer_tax_pct", 0.0),
+        "is_proxy_contract": contract_data.get("is_proxy_contract", False),
+        "honeypot_flag": contract_data.get("honeypot_flag", False)
     }
 
     # 6. Perform risk index scoring & Explainable AI contributions
@@ -95,6 +146,8 @@ def analyze_token(
 
     check_details_payload = {
         **features,
+        "is_contract_bytecode_detected": is_contract,
+        "deployed_chain": deployed_chain or market_data.get("platform", "ethereum"),
         "xai_contributions": xai_contributions,
         "platform": market_data.get("platform", "ethereum")
     }
@@ -144,10 +197,15 @@ def analyze_token(
 
 @router.get("/history", response_model=List[TokenAnalysisResponse])
 def get_tokens_audit_history(
+    page: Optional[int] = None,
+    limit: Optional[int] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(deps.get_current_active_user)
 ) -> Any:
     """Retrieve historical audits run by the authenticated current user."""
-    # Filter analyses ran by this user
-    history = db.query(TokenAnalysis).filter(TokenAnalysis.analyzed_by == current_user.id).order_by(TokenAnalysis.created_at.desc()).all()
-    return history
+    query = db.query(TokenAnalysis).filter(TokenAnalysis.analyzed_by == current_user.id).order_by(TokenAnalysis.created_at.desc())
+    if page is not None and limit is not None:
+        query = query.offset((max(1, page) - 1) * limit).limit(limit)
+    elif limit is not None:
+        query = query.limit(limit)
+    return query.all()

@@ -1,6 +1,6 @@
 from datetime import timedelta
-from typing import Any
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from typing import Any, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -12,15 +12,18 @@ from app.schemas.user import (
     UserCreate,
     UserResponse,
     TokenSchema,
+    RefreshTokenRequest,
     PasswordChange,
     ForgotPassword,
     UserUpdate
 )
 from app.utils.audit import log_action
+from app.core.limiter import limiter
 
 router = APIRouter()
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 def register_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -58,10 +61,12 @@ def register_user(
     return db_user
 
 @router.post("/login", response_model=TokenSchema)
+@limiter.limit("15/minute")
 def login_access_token(
     db: Session = Depends(deps.get_db),
     form_data: OAuth2PasswordRequestForm = Depends(),
-    request: Request = None
+    request: Request = None,
+    response: Response = None
 ) -> Any:
     """OAuth2 compatible token login, retrieve a JWT access token for future requests."""
     user = db.query(User).filter(User.email == form_data.username).first()
@@ -80,6 +85,17 @@ def login_access_token(
     token = security.create_access_token(
         user.id, expires_delta=access_token_expires
     )
+    refresh_token = security.create_refresh_token(user.id)
+    
+    if response:
+        response.set_cookie(
+            key="refresh_token",
+            value=refresh_token,
+            httponly=True,
+            max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
+            samesite="lax",
+            secure=False
+        )
     
     log_action(
         db,
@@ -91,15 +107,18 @@ def login_access_token(
     
     return {
         "access_token": token,
+        "refresh_token": refresh_token,
         "token_type": "bearer",
     }
 
 @router.post("/login/json", response_model=TokenSchema)
+@limiter.limit("15/minute")
 def login_json_access_token(
     *,
     db: Session = Depends(deps.get_db),
     login_data: UserCreate,  # Reuse email/password validation
-    request: Request
+    request: Request,
+    response: Response
 ) -> Any:
     """Alternative JSON-body login endpoint for frontend convenience."""
     user = db.query(User).filter(User.email == login_data.email).first()
@@ -118,6 +137,16 @@ def login_json_access_token(
     token = security.create_access_token(
         user.id, expires_delta=access_token_expires
     )
+    refresh_token = security.create_refresh_token(user.id)
+    
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
+        samesite="lax",
+        secure=False
+    )
     
     log_action(
         db,
@@ -129,8 +158,90 @@ def login_json_access_token(
     
     return {
         "access_token": token,
+        "refresh_token": refresh_token,
         "token_type": "bearer",
     }
+
+@router.post("/refresh", response_model=TokenSchema)
+@limiter.limit("30/minute")
+def refresh_access_token(
+    *,
+    db: Session = Depends(deps.get_db),
+    request: Request,
+    response: Response,
+    refresh_in: Optional[RefreshTokenRequest] = None
+) -> Any:
+    """Issue a new access token and rotated refresh token using an active refresh token."""
+    token = request.cookies.get("refresh_token")
+    if not token and refresh_in and refresh_in.refresh_token:
+        token = refresh_in.refresh_token
+
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing refresh token. Please log in again."
+        )
+
+    payload = security.decode_token(token)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token."
+        )
+
+    if payload.get("type") != "refresh":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token type provided to refresh endpoint."
+        )
+
+    user_id = payload.get("sub")
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token subject."
+        )
+
+    import uuid
+    try:
+        user_uuid = uuid.UUID(user_id)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid user identifier in token."
+        )
+
+    user = db.query(User).filter(User.id == user_uuid).first()
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User account is inactive or has been removed."
+        )
+
+    # Generate fresh access token and rotated refresh token
+    new_access = security.create_access_token(user.id)
+    new_refresh = security.create_refresh_token(user.id)
+
+    response.set_cookie(
+        key="refresh_token",
+        value=new_refresh,
+        httponly=True,
+        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
+        samesite="lax",
+        secure=False
+    )
+
+    return {
+        "access_token": new_access,
+        "refresh_token": new_refresh,
+        "token_type": "bearer"
+    }
+
+@router.post("/logout")
+def logout_user(response: Response) -> Any:
+    """Clear the refresh token cookie upon logout."""
+    response.delete_cookie(key="refresh_token")
+    return {"detail": "Successfully logged out and session cleared."}
 
 @router.get("/profile", response_model=UserResponse)
 def read_user_profile(

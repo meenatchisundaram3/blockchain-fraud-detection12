@@ -1,6 +1,6 @@
 import requests
 import logging
-from typing import Tuple, Dict, Any, List
+from typing import Tuple, Dict, Any, List, Optional
 
 logger = logging.getLogger("blockchain.rpc")
 
@@ -77,6 +77,18 @@ class EthereumRPCClient:
             except Exception:
                 continue
         return None
+
+    def check_is_contract_deployed(self, address: str) -> Tuple[bool, Optional[str]]:
+        """
+        Verify if the given address contains compiled smart contract bytecode via eth_getCode.
+        Returns: Tuple of (is_contract, deployed_chain_name)
+        """
+        for chain in self.chains:
+            code = self._call_rpc_with_failover(chain["rpcs"], "eth_getCode", [address, "latest"])
+            if code and code != "0x" and len(code) > 2:
+                logger.info(f"Smart Contract Bytecode Detected for {address} on {chain['name']}")
+                return True, chain["name"]
+        return False, None
 
     def get_wallet_metrics(self, address: str) -> Dict[str, Any]:
         """
