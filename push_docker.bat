@@ -7,12 +7,12 @@ echo ======================================================================
 echo.
 echo Select an option:
 echo   [1] Push to GitHub Container Registry (ghcr.io)
-echo   [2] Push to Docker Hub (docker.io)
+echo   [2] Push to Docker Hub (docker.io / meenatchisundaram05)
 echo   [3] Push to ALL (Both GHCR and Docker Hub)
 echo.
 
-set /p REGISTRY_CHOICE="Enter your choice [1, 2, or 3] (Default: 3): "
-if "%REGISTRY_CHOICE%"=="" set REGISTRY_CHOICE=3
+set /p REGISTRY_CHOICE="Enter your choice [1, 2, or 3] (Default: 2): "
+if "%REGISTRY_CHOICE%"=="" set REGISTRY_CHOICE=2
 
 if "%REGISTRY_CHOICE%"=="1" goto PUSH_GHCR
 if "%REGISTRY_CHOICE%"=="2" goto PUSH_DOCKERHUB
@@ -48,11 +48,9 @@ goto END
 :PUSH_DOCKERHUB
 echo.
 echo ======================================================================
-echo   [2/2] AUTHENTICATING WITH DOCKER HUB
+echo   [2/2] AUTHENTICATING WITH DOCKER HUB (meenatchisundaram05)
 echo ======================================================================
-echo Please enter your Docker Hub password/token when prompted.
-echo.
-docker login -u meenatchisundaram3
+docker login -u meenatchisundaram05
 if errorlevel 1 (
     echo [ERROR] Docker Hub authentication failed.
     goto END
@@ -60,16 +58,18 @@ if errorlevel 1 (
 
 echo.
 echo Tagging and pushing Backend to Docker Hub...
-docker tag finalyearproject-backend:latest meenatchisundaram3/blockchain-fraud-backend:latest
-docker push meenatchisundaram3/blockchain-fraud-backend:latest
+docker tag finalyearproject-backend:latest meenatchisundaram05/blockchain-fraud-backend:latest
+docker push meenatchisundaram05/blockchain-fraud-backend:latest
 
 echo.
 echo Tagging and pushing Frontend to Docker Hub...
-docker tag finalyearproject-frontend:latest meenatchisundaram3/blockchain-fraud-frontend:latest
-docker push meenatchisundaram3/blockchain-fraud-frontend:latest
+docker tag finalyearproject-frontend:latest meenatchisundaram05/blockchain-fraud-frontend:latest
+docker push meenatchisundaram05/blockchain-fraud-frontend:latest
 
 echo.
-echo [SUCCESS] Pushed all containers to Docker Hub!
+echo ======================================================================
+echo   [SUCCESS] Pushed all containers to Docker Hub (meenatchisundaram05)!
+echo ======================================================================
 goto END
 
 :PUSH_ALL
@@ -89,17 +89,16 @@ docker push ghcr.io/meenatchisundaram3/blockchain-fraud-frontend:latest
 
 echo.
 echo ======================================================================
-echo   STEP 2: DOCKER HUB (docker.io)
+echo   STEP 2: DOCKER HUB (docker.io / meenatchisundaram05)
 echo ======================================================================
-echo Enter your Docker Hub password for user 'meenatchisundaram3':
-docker login -u meenatchisundaram3
+docker login -u meenatchisundaram05
 
 echo.
 echo Pushing Backend & Frontend to Docker Hub...
-docker tag finalyearproject-backend:latest meenatchisundaram3/blockchain-fraud-backend:latest
-docker tag finalyearproject-frontend:latest meenatchisundaram3/blockchain-fraud-frontend:latest
-docker push meenatchisundaram3/blockchain-fraud-backend:latest
-docker push meenatchisundaram3/blockchain-fraud-frontend:latest
+docker tag finalyearproject-backend:latest meenatchisundaram05/blockchain-fraud-backend:latest
+docker tag finalyearproject-frontend:latest meenatchisundaram05/blockchain-fraud-frontend:latest
+docker push meenatchisundaram05/blockchain-fraud-backend:latest
+docker push meenatchisundaram05/blockchain-fraud-frontend:latest
 
 echo.
 echo ======================================================================

@@ -20,6 +20,7 @@ services:
 
   # 2. FastAPI Intelligence Engine (4 Uvicorn Workers)
   backend:
+    image: meenatchisundaram05/blockchain-fraud-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -48,6 +49,7 @@ services:
 
   # 3. React Frontend (Multi-stage Nginx Reverse Proxy)
   frontend:
+    image: meenatchisundaram05/blockchain-fraud-frontend:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
