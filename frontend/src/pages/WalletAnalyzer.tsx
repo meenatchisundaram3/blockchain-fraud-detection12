@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   Search, Loader2, Activity, ShieldCheck, ShieldAlert, ShieldX, 
@@ -50,18 +51,29 @@ interface WalletAnalysisResponse {
 }
 
 const PRESET_WALLETS = [
-  { name: 'My Personal Wallet', address: '0x0F373b93B254f3D3234C96235E982517c4B3f979', chain: 'BSC', tag: 'Real User' },
-  { name: 'Vitalik.eth (Whale)', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', chain: 'ETH', tag: 'Whale' },
-  { name: 'Tornado Cash Bot', address: '0x9965A42D1C1B3A06B92451C2C90312F6C7D1B904', chain: 'EVM', tag: 'Mixer Flagged' },
+  { name: 'Vitalik.eth (Active Whale)', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', chain: 'ETH', tag: 'Whale' },
+  { name: 'Uniswap V3 Deployer', address: '0x1a9C8182C09F50C8318d769245beA52c32BE35BC', chain: 'ETH', tag: 'Protocol' },
+  { name: 'Tornado Cash Mixer Bot', address: '0x9965A42D1C1B3A06B92451C2C90312F6C7D1B904', chain: 'EVM', tag: 'Mixer Flagged' },
+  { name: 'Binance Hot Wallet', address: '0x28C6c06298d514Db089934071355E5743bf21d60', chain: 'BSC', tag: 'Exchange' },
 ];
 
 const WalletAnalyzer: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [address, setAddress] = useState('');
   const [scanStep, setScanStep] = useState(0);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'forensics' | 'graph' | 'multi_chain'>('forensics');
   const [isConnectingWallet, setIsConnectingWallet] = useState(false);
+
+  // Auto-scan when address parameter is provided in URL
+  useEffect(() => {
+    const queryAddress = searchParams.get('address') || searchParams.get('addr');
+    if (queryAddress && queryAddress.trim() !== '') {
+      setAddress(queryAddress.trim());
+      mutation.mutate(queryAddress.trim());
+    }
+  }, [searchParams]);
 
   const steps = [
     'Scanning multi-chain RPC nodes (BSC, ETH, Polygon, Arbitrum, Base)...',

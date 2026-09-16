@@ -90,6 +90,19 @@ const GlobalSearch: React.FC = () => {
     },
   });
 
+  const handleSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setIsOpen(false);
+
+    if (/^0x[a-fA-F0-9]{40}$/i.test(trimmed)) {
+      navigate(`/wallet-analyzer?address=${trimmed}`);
+    } else {
+      navigate(`/search-portal?id=${encodeURIComponent(trimmed)}`);
+    }
+  };
+
   const handleSelect = (item: SuggestionItem) => {
     setQuery('');
     setIsOpen(false);
@@ -102,9 +115,9 @@ const GlobalSearch: React.FC = () => {
     });
 
     if (item.type === 'contract') {
-      navigate(`/token-analyzer?addr=${item.id}`);
+      navigate(`/token-analyzer?address=${item.id}`);
     } else if (item.type === 'wallet') {
-      navigate(`/wallet-analyzer?addr=${item.id}`);
+      navigate(`/wallet-analyzer?address=${item.id}`);
     } else {
       navigate(`/search-portal?id=${item.id}`);
     }
@@ -115,9 +128,9 @@ const GlobalSearch: React.FC = () => {
     setIsOpen(false);
     
     if (recent.category === 'contract') {
-      navigate(`/token-analyzer?addr=${recent.target_id}`);
+      navigate(`/token-analyzer?address=${recent.target_id}`);
     } else if (recent.category === 'wallet') {
-      navigate(`/wallet-analyzer?addr=${recent.target_id}`);
+      navigate(`/wallet-analyzer?address=${recent.target_id}`);
     } else {
       navigate(`/search-portal?id=${recent.target_id}`);
     }
@@ -132,20 +145,25 @@ const GlobalSearch: React.FC = () => {
 
   return (
     <div ref={dropdownRef} className="relative w-full max-w-sm md:max-w-md">
-      <div className="relative">
+      <form onSubmit={handleSubmit} className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
         <input
           type="text"
           value={query}
           onFocus={() => setIsOpen(true)}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name, symbol, ID, contract (0x...)"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              handleSubmit();
+            }
+          }}
+          placeholder="Search by name, symbol, ID, contract/wallet (0x...)"
           className="w-full bg-cyber-bg border border-cyber-border rounded-lg pl-10 pr-10 py-1.5 text-xs text-white focus:outline-none focus:border-cyber-cyan transition-colors"
         />
         {isFetching && (
           <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-cyber-cyan animate-spin" />
         )}
-      </div>
+      </form>
 
       {isOpen && (
         <div className="absolute left-0 right-0 top-10 bg-cyber-card border border-cyber-border rounded-xl shadow-2xl glass-panel p-4 z-50 text-left text-xs max-h-[420px] overflow-y-auto font-sans">

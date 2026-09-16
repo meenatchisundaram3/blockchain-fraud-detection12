@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   Star, Globe, BookOpen, GitBranch, Send, AlertTriangle, Check, X, Loader2,
@@ -77,11 +77,19 @@ interface FavoriteItem {
 }
 
 const SearchPortal: React.FC = () => {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const coinId = searchParams.get('id') || 'bitcoin';
   const queryClient = useQueryClient();
   const [chartType, setChartType] = useState<'prices' | 'market_caps' | 'total_volumes'>('prices');
   const [days, setDays] = useState(30);
+
+  // If search query is an on-chain 0x address, redirect to Wallet / Token analyzer
+  useEffect(() => {
+    if (/^0x[a-fA-F0-9]{40}$/i.test(coinId.trim())) {
+      navigate(`/wallet-analyzer?address=${coinId.trim()}`, { replace: true });
+    }
+  }, [coinId, navigate]);
 
   // 1. Fetch coin details + AI Safety analysis
   const { data, isLoading, error } = useQuery<SearchResponse>({
@@ -90,6 +98,7 @@ const SearchPortal: React.FC = () => {
       const response = await api.get<SearchResponse>(`/search/coin/${coinId}`);
       return response.data;
     },
+    enabled: !/^0x[a-fA-F0-9]{40}$/i.test(coinId.trim()),
   });
 
   // 2. Fetch history charts

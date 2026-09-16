@@ -2,6 +2,7 @@ import re
 import random
 import logging
 import uuid
+import requests
 from typing import Any, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
 from sqlalchemy.orm import Session
