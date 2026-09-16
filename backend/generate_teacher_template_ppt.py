@@ -75,7 +75,7 @@ def generate_base_paper_methodology_img():
     return img_path
 
 def generate_review2_modified_block_diagram():
-    """Generate Proposed Review-1 Modified Block Diagram with RED DOTTED additions matching Teacher's Slide 15 style."""
+    """Generate Proposed Phase-II Modified Block Diagram with RED DOTTED additions matching Teacher's Slide 15 style."""
     fig, ax = plt.subplots(figsize=(12, 6), dpi=300)
     ax.set_xlim(0, 12)
     ax.set_ylim(0, 6)
@@ -112,8 +112,8 @@ def generate_review2_modified_block_diagram():
     # Base Decision Output
     draw_node(7.7, 2.3, 1.8, 1.5, '#0f172a', '#020617', "Integrated Auditor\nDashboard Output", "(0-100 Score & PDF)")
 
-    # NEW Review-1 Additions (RED DOTTED BOX)
-    draw_node(9.8, 2.0, 1.9, 2.1, '#fff1f2', '#e11d48', "NEW: REVIEW-1 MODULE\n\n• Mempool Zero-Day\n  Tx Listener\n• Automated EVM\n  Bytecode Decompiler", "(Pending Liquidity Pulls)", title_color='#be123c', is_dotted=True, border_color='#e11d48')
+    # NEW Phase-II Additions (RED DOTTED BOX)
+    draw_node(9.8, 2.0, 1.9, 2.1, '#fff1f2', '#e11d48', "NEW: PHASE-II MODULE\n\n• Mempool Zero-Day\n  Tx Listener\n• Automated EVM\n  Bytecode Decompiler", "(Pending Liquidity Pulls)", title_color='#be123c', is_dotted=True, border_color='#e11d48')
     
     # Badge: NEW
     ax.text(10.75, 4.3, "NEW", ha='center', va='center', fontsize=11, fontweight='bold', fontfamily='DejaVu Sans', color='#e11d48')
@@ -131,16 +131,16 @@ def generate_review2_modified_block_diagram():
     ax.annotate("", xy=(7.65, 3.05), xytext=(7.45, 3.05), arrowprops=arrow_style)
     ax.annotate("", xy=(7.65, 2.9), xytext=(7.45, 1.8), arrowprops=arrow_style)
 
-    # Connect Output to Review-1 Module (Red Dotted Arrow)
+    # Connect Output to Phase-II Module (Red Dotted Arrow)
     ax.annotate("", xy=(9.75, 3.05), xytext=(9.55, 3.05), arrowprops=red_arrow_style)
 
     # Bottom Legend / Interpretability Box
     container = patches.FancyBboxPatch((0.4, 0.2), 11.3, 0.8, boxstyle="round,pad=0.08,rounding_size=0.08",
                                        facecolor='#ecfdf5', edgecolor='#10b981', linewidth=1.2, linestyle='--')
     ax.add_patch(container)
-    ax.text(6.0, 0.7, "Original (Review-0): 13-Feature Extraction + Random Forest Classifier (96.45% F1) + Multi-Chain RPC", 
+    ax.text(6.0, 0.7, "Original (Phase-I): 13-Feature Extraction + Random Forest Classifier (96.45% F1) + Multi-Chain RPC", 
             ha='center', va='center', fontsize=9.0, fontfamily='DejaVu Sans', color='#065f46')
-    ax.text(6.0, 0.4, "Review-1 Addition (Red Dotted): Real-time Mempool WebSocket interception of pending liquidity pull transactions", 
+    ax.text(6.0, 0.4, "Phase-II Addition (Red Dotted): Real-time Mempool WebSocket interception of pending liquidity pull transactions", 
             ha='center', va='center', fontsize=9.0, fontweight='bold', fontfamily='DejaVu Sans', color='#be123c')
 
     plt.tight_layout()
@@ -277,11 +277,11 @@ def build_teacher_compliant_ppt():
         "▪ Introduction (Conical / Funnel Method)",
         "▪ Literature Survey (10 Shortlisted IEEE / Elsevier Base Papers)",
         "▪ Literature Summary & Research Gap Identified",
-        "▪ Objectives (Review-0 Completed 75% vs. Review-1 Proposed 25%)",
+        "▪ Objectives (Review-I Completed 75% vs. Review-II Proposed 25%)",
         "▪ Base Paper Study — Overview, Methodology, Algorithm, Results & Limitations",
-        "▪ Review-0: Work Status & 75% Completed Deliverables",
-        "▪ Review-0 Results (Base Paper Published vs. Student's Reproduction)",
-        "▪ Proposed Review-1 Modification (Modified Block Diagram & Red Dotted Steps)",
+        "▪ Review-I: Work Status & 75% Phase-I Completed Deliverables",
+        "▪ Review-I Results (Base Paper Published vs. Student's Phase-I Reproduction)",
+        "▪ Proposed Review-II Modification (Modified Block Diagram & Red Dotted Steps)",
         "▪ Expected Improvement & Success Criteria",
         "▪ Conclusion & References"
     ]
@@ -291,8 +291,8 @@ def build_teacher_compliant_ppt():
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.text = item
         p.font.name = 'Times New Roman'; p.font.size = Pt(21)
-        p.font.bold = True if ("Review-0" in item or "Review-1" in item or "Base Paper" in item) else False
-        p.font.color.rgb = BLUE if ("Review-0" in item or "Review-1" in item or "Base Paper" in item) else DARK_GRAY
+        p.font.bold = True if ("Review-I" in item or "Review-II" in item or "Base Paper" in item) else False
+        p.font.color.rgb = BLUE if ("Review-I" in item or "Review-II" in item or "Base Paper" in item) else DARK_GRAY
         p.space_after = Pt(8)
 
     # ----------------------------------------------------
@@ -338,12 +338,12 @@ def build_teacher_compliant_ppt():
     otf = obj_box.text_frame; otf.word_wrap = True
     
     objs = [
-        ("▪ Review-0 Objective (Completed — 75%):", True, BLUE),
+        ("▪ Review-I Objective (Completed — 75%):", True, BLUE),
         ("  • Extract 13 on-chain feature vectors (liquidity lock %, dev allocation, whale entropy, taxes).", False, DARK_GRAY),
         ("  • Implement multi-chain EVM RPC bytecode validation (eth_getCode) to distinguish contracts from EOAs.", False, DARK_GRAY),
         ("  • Train and reproduce Random Forest champion classifier achieving 96.45% F1-Score on exploit benchmark data.", False, DARK_GRAY),
         ("  • Deploy interactive Cyber UI with Explainable AI (XAI) and ReportLab executive PDF dossier generator.", False, DARK_GRAY),
-        ("▪ Review-1 Objective (Proposed — Remaining 25%):", True, RED_ACCENT),
+        ("▪ Review-II Objective (Proposed — Remaining 25%):", True, RED_ACCENT),
         ("  • Integrate real-time WebSocket Mempool transaction listener to intercept pending removeLiquidity() calls.", False, DARK_GRAY),
         ("  • Build automated EVM opcode decompiler for closed-source unverified smart contracts.", False, DARK_GRAY)
     ]
@@ -548,10 +548,10 @@ def build_teacher_compliant_ppt():
         p = tf.add_paragraph(); p.text = pt; p.font.name = 'Times New Roman'; p.font.size = Pt(16); p.font.color.rgb = DARK_GRAY; p.space_after = Pt(4)
 
     # ----------------------------------------------------
-    # SLIDE 13: Review-0: Work Status (Phase-0 Completed)
+    # SLIDE 13: Review-I: Work Status (Phase-I Completed)
     # ----------------------------------------------------
     s13 = prs.slides.add_slide(blank_layout)
-    add_header(s13, "Review-0: Work Status", 13)
+    add_header(s13, "Review-I: Work Status", 13)
     
     status_pts = [
         ("▪ 1. Data Preparation & Feature Engineering — [Status: Completed (100%)]", True, BLUE),
@@ -560,7 +560,7 @@ def build_teacher_compliant_ppt():
         ("   Trained Random Forest Champion model alongside Gradient Boosting, SVM, and Logistic Regression with Stratified K-Fold CV; achieved 0.9645 F1-score & 0.9639 ROC-AUC.", False, DARK_GRAY),
         ("▪ 3. Multi-Chain RPC & Full-Stack Platform — [Status: Completed (100%)]", True, BLUE),
         ("   Built eth_getCode RPC validator across 5 EVM networks (ETH, BSC, Polygon, Arb, Base), FastAPI backend, React 18 Cyber UI, and ReportLab executive PDF dossier generator.", False, DARK_GRAY),
-        ("▪ Remaining for Review-1 (~25%):", True, RED_ACCENT),
+        ("▪ Remaining for Review-II (~25%):", True, RED_ACCENT),
         ("   Real-time WebSocket mempool pending transaction listener and automated bytecode decompiler layer.", False, DARK_GRAY)
     ]
     box = s13.shapes.add_textbox(Inches(0.8), Inches(1.5), Inches(11.7), Inches(5.2))
@@ -571,10 +571,10 @@ def build_teacher_compliant_ppt():
         p.space_after = Pt(2)
 
     # ----------------------------------------------------
-    # SLIDE 14: Review-0 Results (Base Paper vs. Student's Reproduction)
+    # SLIDE 14: Review-I Results (Base Paper vs. Student's Phase-I Reproduction)
     # ----------------------------------------------------
     s14 = prs.slides.add_slide(blank_layout)
-    add_header(s14, "Review-0 Results", 14)
+    add_header(s14, "Review-I Results", 14)
     
     # Left Card: Base Paper (Published)
     bp_box = s14.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(1.5), Inches(5.6), Inches(4.5))
@@ -598,12 +598,12 @@ def build_teacher_compliant_ppt():
         p1 = c1.text_frame.paragraphs[0]; p1.text = m; p1.font.name = 'Times New Roman'; p1.font.size = Pt(14); p1.font.color.rgb = NAVY
         p2 = c2.text_frame.paragraphs[0]; p2.text = v; p2.font.name = 'Times New Roman'; p2.font.size = Pt(14); p2.font.bold = True; p2.font.color.rgb = NAVY; p2.alignment = PP_ALIGN.CENTER
 
-    # Right Card: Student's Phase-0 Reproduction
+    # Right Card: Student's Phase-I Reproduction
     st_box = s14.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.9), Inches(1.5), Inches(5.6), Inches(4.5))
     st_box.fill.solid(); st_box.fill.fore_color.rgb = RGBColor(254, 242, 242); st_box.line.color.rgb = RED_ACCENT
     
     sttf = s14.shapes.add_textbox(Inches(7.1), Inches(1.6), Inches(5.2), Inches(0.6)).text_frame
-    stp = sttf.paragraphs[0]; stp.text = "STUDENT'S REVIEW-0 REPRODUCTION"; stp.font.name = 'Times New Roman'; stp.font.size = Pt(16); stp.font.bold = True; stp.font.color.rgb = RED_ACCENT
+    stp = sttf.paragraphs[0]; stp.text = "STUDENT'S PHASE-I REPRODUCTION"; stp.font.name = 'Times New Roman'; stp.font.size = Pt(16); stp.font.bold = True; stp.font.color.rgb = RED_ACCENT
     
     t_right = s14.shapes.add_table(5, 2, Inches(7.1), Inches(2.2), Inches(5.2), Inches(2.8)).table
     t_right.columns[0].width = Inches(3.0); t_right.columns[1].width = Inches(2.2)
@@ -626,22 +626,22 @@ def build_teacher_compliant_ppt():
     fp.font.name = 'Times New Roman'; fp.font.size = Pt(12); fp.font.italic = True; fp.font.color.rgb = DARK_GRAY
 
     # ----------------------------------------------------
-    # SLIDE 15: Proposed Review-1 Modification (MODIFIED BLOCK DIAGRAM)
+    # SLIDE 15: Proposed Review-II Modification (MODIFIED BLOCK DIAGRAM)
     # ----------------------------------------------------
     s15 = prs.slides.add_slide(blank_layout)
-    add_header(s15, "Proposed Review-1 Modification", 15, "MODIFIED BLOCK DIAGRAM")
+    add_header(s15, "Proposed Review-II Modification", 15, "MODIFIED BLOCK DIAGRAM")
     
     r2_img = generate_review2_modified_block_diagram()
     s15.shapes.add_picture(r2_img, Inches(0.8), Inches(1.45), width=Inches(11.73), height=Inches(5.4))
 
     # ----------------------------------------------------
-    # SLIDE 16: Review-1 Algorithm Modification
+    # SLIDE 16: Review-II Algorithm Modification
     # ----------------------------------------------------
     s16 = prs.slides.add_slide(blank_layout)
-    add_header(s16, "Review-1 Algorithm Modification", 16, "MODIFIED TRAINING PROCEDURE")
+    add_header(s16, "Review-II Algorithm Modification", 16, "MODIFIED TRAINING PROCEDURE")
     
     r2_algo_pts = [
-        "▪ Step 1–6 (unchanged): Multi-chain RPC bytecode check, 13-feature extraction, Random Forest classification, and XAI attribution — as in Review-0.",
+        "▪ Step 1–6 (unchanged): Multi-chain RPC bytecode check, 13-feature extraction, Random Forest classification, and XAI attribution — as in Phase-I.",
         "▪ Step 7 (unchanged): Validate risk score thresholds (0–40 Safe, 40–75 Suspicious, 75–100 Fraudulent) with Stratified K-Fold CV."
     ]
     box = s16.shapes.add_textbox(Inches(0.8), Inches(1.5), Inches(11.7), Inches(1.5))
@@ -650,13 +650,13 @@ def build_teacher_compliant_ppt():
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.text = item; p.font.name = 'Times New Roman'; p.font.size = Pt(18); p.font.color.rgb = DARK_GRAY; p.space_after = Pt(8)
 
-    # Red Dotted Highlighted Box for Review-1 Steps
+    # Red Dotted Highlighted Box for Phase-II Steps
     r_box = s16.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(3.1), Inches(11.7), Inches(2.5))
     r_box.fill.solid(); r_box.fill.fore_color.rgb = RGBColor(255, 241, 242); r_box.line.color.rgb = RED_ACCENT; r_box.line.width = Pt(2)
     
     rtf = s16.shapes.add_textbox(Inches(1.0), Inches(3.2), Inches(11.3), Inches(2.3)).text_frame
     rtf.word_wrap = True
-    rp1 = rtf.paragraphs[0]; rp1.text = "REVIEW-1 MODIFIED STEP (New Proposed Extensions)"; rp1.font.name = 'Times New Roman'; rp1.font.size = Pt(16); rp1.font.bold = True; rp1.font.color.rgb = RED_ACCENT
+    rp1 = rtf.paragraphs[0]; rp1.text = "PHASE-II MODIFIED STEP (New Proposed Extensions)"; rp1.font.name = 'Times New Roman'; rp1.font.size = Pt(16); rp1.font.bold = True; rp1.font.color.rgb = RED_ACCENT
     
     rp2 = rtf.add_paragraph()
     rp2.text = "▪ Step 8 (modified): Before final report generation, connect WebSocket JSON-RPC filter to the node mempool to monitor pending transactions calling router.removeLiquidity() or fee modification functions."
@@ -680,7 +680,7 @@ def build_teacher_compliant_ppt():
     t17 = s17.shapes.add_table(5, 4, Inches(0.8), Inches(1.5), Inches(11.7), Inches(4.9)).table
     t17.columns[0].width = Inches(2.6); t17.columns[1].width = Inches(2.8); t17.columns[2].width = Inches(3.2); t17.columns[3].width = Inches(3.1)
 
-    heads17 = ["Evaluation Metric", "Base Paper (Chen et al.)", "Student's Review-0", "Target for Review-1"]
+    heads17 = ["Evaluation Metric", "Base Paper (Chen et al.)", "Student's Phase-I", "Target for Review-II"]
     for col_idx, h in enumerate(heads17):
         cell = t17.cell(0, col_idx); cell.fill.solid(); cell.fill.fore_color.rgb = TABLE_HEADER_BG
         p = cell.text_frame.paragraphs[0]; p.text = h; p.font.name = 'Times New Roman'; p.font.size = Pt(14); p.font.bold = True; p.font.color.rgb = WHITE; p.alignment = PP_ALIGN.CENTER
@@ -720,10 +720,10 @@ def build_teacher_compliant_ppt():
     
     conc_pts = [
         "▪ Base Paper's Strength: CRPWarner (Chen et al., IEEE TSE 2024) introduced effective static bytecode pattern matching for smart contract vulnerabilities.",
-        "▪ What We Reproduced (Review-0 - 75% Done): Successfully built a 13-feature empirical ML pipeline with Random Forest Champion model, multi-chain RPC verification, and Cyber dashboard.",
+        "▪ What We Reproduced (Phase-I - 75% Done): Successfully built a 13-feature empirical ML pipeline with Random Forest Champion model, multi-chain RPC verification, and Cyber dashboard.",
         "▪ Gap Targeted & Fix: Resolved the blindness to liquidity removal and black-box scoring by integrating DEX pool depth checks and Explainable AI (XAI) transparent attribution.",
         "▪ Outcome vs. Benchmark: Achieved 96.45% accuracy and 0.9645 F1-Score on DeFi exploit benchmarks, reducing scan latency from 4.2s to sub-150ms.",
-        "▪ Next Steps: Implement real-time mempool pending transaction listening and bytecode decompilation for Review-1."
+        "▪ Next Steps: Implement real-time mempool pending transaction listening and bytecode decompilation for Review-II."
     ]
     box = s19.shapes.add_textbox(Inches(0.8), Inches(1.5), Inches(11.7), Inches(5.2))
     tf = box.text_frame; tf.word_wrap = True
