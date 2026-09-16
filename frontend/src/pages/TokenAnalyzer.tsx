@@ -171,6 +171,7 @@ const TokenAnalyzer: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'security' | 'distribution' | 'xai' | 'simulation'>('overview');
+  const [aiFilter, setAiFilter] = useState<'all' | 'issues' | 'passed'>('all');
 
   const steps = [
     'Connecting to multi-chain RPC nodes...',
@@ -528,65 +529,91 @@ const TokenAnalyzer: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* AI Assessment Box - Ordered & Structured */}
+                    {/* AI Assessment Box - Optimized 2-Column Compact Layout */}
                     {(() => {
                       const { leadSummary, checks } = parseAiExplanation(result.ai_explanation);
                       const dangerCount = checks.filter((c) => c.severity === 'danger').length;
                       const warningCount = checks.filter((c) => c.severity === 'warning').length;
                       const safeCount = checks.filter((c) => c.severity === 'safe').length;
 
+                      const displayedChecks = checks.filter((c) => {
+                        if (aiFilter === 'issues') return c.severity === 'danger' || c.severity === 'warning';
+                        if (aiFilter === 'passed') return c.severity === 'safe';
+                        return true;
+                      });
+
                       return (
-                        <div className="p-4 bg-cyber-card/70 border border-cyber-border/80 rounded-2xl mb-4 shadow-cyber-card relative overflow-hidden">
-                          {/* Header */}
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyber-border/60 pb-3 mb-3">
+                        <div className="p-3.5 bg-cyber-card/70 border border-cyber-border/80 rounded-xl mb-3 shadow-cyber-card relative overflow-hidden">
+                          {/* Header & Filter Pills */}
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyber-border/60 pb-2.5 mb-2.5">
                             <div className="flex items-center gap-2">
-                              <div className="p-1.5 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/30 text-cyber-cyan">
-                                <Sparkles className="h-4 w-4 text-cyber-yellow" />
-                              </div>
+                              <Sparkles className="h-3.5 w-3.5 text-cyber-yellow" />
                               <span className="text-xs font-bold font-mono text-cyber-cyan uppercase tracking-wider">
-                                AI Behavioral Analysis & Threat Breakdown
+                                AI Threat & Forensic Findings
                               </span>
                             </div>
-                            <div className="flex items-center gap-1.5 text-[10px] font-mono">
-                              {dangerCount > 0 && (
-                                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">
-                                  {dangerCount} Danger
-                                </span>
-                              )}
-                              {warningCount > 0 && (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
-                                  {warningCount} Caution
-                                </span>
-                              )}
-                              {safeCount > 0 && (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
-                                  {safeCount} Passed
-                                </span>
-                              )}
+
+                            {/* Interactive Filter Pills */}
+                            <div className="flex items-center gap-1.5 bg-cyber-bg p-0.5 rounded-lg border border-cyber-border text-[10px] font-mono">
+                              <button
+                                type="button"
+                                onClick={() => setAiFilter('all')}
+                                className={`px-2 py-0.5 rounded transition-all cursor-pointer ${
+                                  aiFilter === 'all'
+                                    ? 'bg-cyber-cyan/20 text-cyber-cyan font-bold border border-cyber-cyan/40'
+                                    : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                              >
+                                All ({checks.length})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAiFilter('issues')}
+                                className={`px-2 py-0.5 rounded transition-all cursor-pointer flex items-center gap-1 ${
+                                  aiFilter === 'issues'
+                                    ? 'bg-rose-500/20 text-rose-300 font-bold border border-rose-500/40'
+                                    : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                                Issues ({dangerCount + warningCount})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAiFilter('passed')}
+                                className={`px-2 py-0.5 rounded transition-all cursor-pointer flex items-center gap-1 ${
+                                  aiFilter === 'passed'
+                                    ? 'bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40'
+                                    : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                Passed ({safeCount})
+                              </button>
                             </div>
                           </div>
 
-                          {/* Executive Lead Summary */}
+                          {/* Executive Lead Summary (Crisp 1-line lead) */}
                           {leadSummary && (
-                            <div className="mb-3 p-3 rounded-xl bg-cyber-bg/80 border border-cyber-border/80 text-xs text-slate-300 font-sans flex items-start gap-2.5">
-                              <Info className="h-4 w-4 text-cyber-cyan shrink-0 mt-0.5" />
-                              <span className="leading-relaxed font-medium">{leadSummary}</span>
+                            <div className="mb-2.5 px-2.5 py-1.5 rounded-lg bg-cyber-bg/70 border border-cyber-border/70 text-[11px] text-slate-300 font-sans flex items-center gap-2">
+                              <Info className="h-3.5 w-3.5 text-cyber-cyan shrink-0" />
+                              <span className="truncate">{leadSummary}</span>
                             </div>
                           )}
 
-                          {/* Ordered Checks List (Dangers -> Warnings -> Safe) */}
-                          <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                            {checks.map((item) => {
+                          {/* 2-Column Responsive Compact Grid */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
+                            {displayedChecks.map((item) => {
                               const isDanger = item.severity === 'danger';
                               const isWarning = item.severity === 'warning';
                               const isSafe = item.severity === 'safe';
 
                               const cardStyle = isDanger
-                                ? 'bg-rose-500/10 border-rose-500/30'
+                                ? 'bg-rose-500/10 border-rose-500/30 hover:border-rose-500/50'
                                 : isWarning
-                                ? 'bg-amber-500/10 border-amber-500/30'
+                                ? 'bg-amber-500/10 border-amber-500/30 hover:border-amber-500/50'
                                 : isSafe
-                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                ? 'bg-emerald-500/10 border-emerald-500/30 hover:border-emerald-500/50'
                                 : 'bg-cyber-bg/60 border-cyber-border';
 
                               const badgeStyle = isDanger
@@ -608,11 +635,11 @@ const TokenAnalyzer: React.FC = () => {
                               return (
                                 <div
                                   key={item.id}
-                                  className={`p-2.5 rounded-xl border flex items-start gap-3 transition-all ${cardStyle}`}
+                                  className={`p-2 rounded-lg border flex items-start gap-2 transition-all ${cardStyle}`}
                                 >
-                                  <div className="p-1 rounded-lg bg-cyber-bg/80 shrink-0 mt-0.5">
+                                  <div className="p-1 rounded bg-cyber-bg/80 shrink-0 mt-0.5">
                                     <IconComponent
-                                      className={`h-4 w-4 ${
+                                      className={`h-3.5 w-3.5 ${
                                         isDanger
                                           ? 'text-rose-400'
                                           : isWarning
@@ -624,18 +651,18 @@ const TokenAnalyzer: React.FC = () => {
                                     />
                                   </div>
                                   <div className="flex-1 min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                                    <div className="flex items-center gap-1.5 mb-0.5">
                                       <span
-                                        className={`px-1.5 py-0.2 text-[9px] font-mono font-extrabold rounded uppercase border ${badgeStyle}`}
+                                        className={`px-1 py-0.2 text-[8px] font-mono font-extrabold rounded uppercase border ${badgeStyle}`}
                                       >
-                                        {isDanger ? 'CRITICAL RISK' : isWarning ? 'CAUTION' : isSafe ? 'VERIFIED SAFE' : 'INFO'}
+                                        {isDanger ? 'DANGER' : isWarning ? 'CAUTION' : isSafe ? 'SAFE' : 'INFO'}
                                       </span>
-                                      <span className="text-xs font-bold font-mono text-white">
+                                      <span className="text-[11px] font-bold font-mono text-white truncate">
                                         {item.title}
                                       </span>
                                     </div>
                                     {item.description && (
-                                      <p className="text-xs text-slate-300 font-sans leading-relaxed">
+                                      <p className="text-[10.5px] text-slate-300 leading-snug line-clamp-2 font-sans">
                                         {item.description}
                                       </p>
                                     )}
