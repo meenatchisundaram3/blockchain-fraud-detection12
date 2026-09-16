@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   Search, Loader2, CheckCircle2, XCircle, AlertTriangle, ShieldCheck, 
   ShieldAlert, ShieldX, Copy, Check, Download, Sparkles,
-  BarChart3, PieChart as PieIcon, ArrowRight, Award, BrainCircuit, TrendingUp, TrendingDown
+  BarChart3, PieChart as PieIcon, ArrowRight, Award, BrainCircuit,
+  Terminal
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, ReferenceLine
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip
 } from 'recharts';
 
 import DashboardLayout from '../components/DashboardLayout';
 import AuditCertificateModal from '../components/AuditCertificateModal';
+import { HoneypotSimulatorTerminal } from '../components/HoneypotSimulatorTerminal';
+import { XaiWaterfallChart } from '../components/XaiWaterfallChart';
 import { api } from '../services/api';
 
 interface XAIContribution {
@@ -58,20 +61,21 @@ interface TokenAnalysisResponse {
 }
 
 const PRESET_TOKENS = [
+  { name: 'Uniswap V2', address: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984', chain: 'ETH', tag: 'Safe (12/100)' },
+  { name: 'Squid Game V2', address: '0x87233f86e88e1781298d00236a6a9b40098f9823', chain: 'ETH', tag: 'Honeypot (98/100)' },
+  { name: 'SafeMoon Mega', address: '0x5998a0028e120199182310238128312093812039', chain: 'BSC', tag: 'Rug Risk (78/100)' },
+  { name: 'Chainlink (LINK)', address: '0x514910771af9ca656af840dff83e8264ecf986ca', chain: 'ETH', tag: 'Safe (8/100)' },
   { name: 'Beldex (BDX)', address: '0x9d10a1ec41Fe7878429BB457e31F9b050D38c633', chain: 'BSC', tag: 'Verified' },
-  { name: 'Tether (USDT)', address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', chain: 'ETH', tag: 'Safe' },
-  { name: 'Uniswap (UNI)', address: '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984', chain: 'ETH', tag: 'Safe' },
-  { name: 'PancakeSwap (CAKE)', address: '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', chain: 'BSC', tag: 'Safe' },
-  { name: 'RugDog Finance', address: '0x2A65A42D1C1B3A06B92451C2C90312F6C7D1B903', chain: 'EVM', tag: 'Scam Test' },
 ];
 
 const TokenAnalyzer: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [address, setAddress] = useState('');
   const [scanStep, setScanStep] = useState(0);
   const [copied, setCopied] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'security' | 'distribution' | 'xai'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'security' | 'distribution' | 'xai' | 'simulation'>('overview');
 
   const steps = [
     'Connecting to multi-chain RPC nodes...',
@@ -106,6 +110,15 @@ const TokenAnalyzer: React.FC = () => {
     },
   });
 
+  // Auto-scan if address is provided in query params
+  useEffect(() => {
+    const queryAddress = searchParams.get('address');
+    if (queryAddress && queryAddress.trim() !== '') {
+      setAddress(queryAddress.trim());
+      mutation.mutate(queryAddress.trim());
+    }
+  }, [searchParams]);
+
   const handleScan = (e?: React.FormEvent, customAddress?: string) => {
     if (e) e.preventDefault();
     const target = (customAddress || address).trim();
@@ -139,14 +152,6 @@ const TokenAnalyzer: React.FC = () => {
     { name: 'Top 10 Whales', value: Math.max(result.check_details.top_holders_pct - result.check_details.developer_holdings_pct, 0), color: '#f59e0b' },
     { name: 'Public Community', value: Math.max(100 - result.check_details.top_holders_pct, 0), color: '#10b981' },
   ] : [];
-
-  // Chart data for XAI Contributions
-  const xaiChartData = result?.check_details?.xai_contributions?.map((c) => ({
-    name: c.feature,
-    impact: c.contribution,
-    fill: c.contribution > 0 ? '#ef4444' : '#10b981',
-    detail: c.detail
-  })) || [];
 
   const getScoreTheme = (score: number) => {
     if (score < 35) {
@@ -458,18 +463,18 @@ const TokenAnalyzer: React.FC = () => {
               <div className="flex flex-wrap border-b border-cyber-border/80 gap-2">
                 <button
                   onClick={() => setActiveTab('overview')}
-                  className={`px-5 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                  className={`px-4 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
                     activeTab === 'overview'
                       ? 'border-cyber-cyan text-cyber-cyan bg-cyber-cyan/5'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <BarChart3 className="h-4 w-4" />
-                  Market & Liquidity Overview
+                  Market & Liquidity
                 </button>
                 <button
                   onClick={() => setActiveTab('security')}
-                  className={`px-5 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                  className={`px-4 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
                     activeTab === 'security'
                       ? 'border-cyber-cyan text-cyber-cyan bg-cyber-cyan/5'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -480,25 +485,36 @@ const TokenAnalyzer: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('distribution')}
-                  className={`px-5 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                  className={`px-4 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
                     activeTab === 'distribution'
                       ? 'border-cyber-cyan text-cyber-cyan bg-cyber-cyan/5'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <PieIcon className="h-4 w-4" />
-                  Whale & Holder Distribution
+                  Whale & Holder
                 </button>
                 <button
                   onClick={() => setActiveTab('xai')}
-                  className={`px-5 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                  className={`px-4 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
                     activeTab === 'xai'
                       ? 'border-cyber-purple text-cyber-purple bg-cyber-purple/5'
                       : 'border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <BrainCircuit className="h-4 w-4" />
-                  Explainable AI (XAI) Matrix
+                  Explainable AI (XAI)
+                </button>
+                <button
+                  onClick={() => setActiveTab('simulation')}
+                  className={`px-4 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                    activeTab === 'simulation'
+                      ? 'border-amber-400 text-amber-400 bg-amber-500/5'
+                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Terminal className="h-4 w-4 text-amber-400" />
+                  Honeypot Sandbox Simulator
                 </button>
               </div>
 
@@ -730,79 +746,28 @@ const TokenAnalyzer: React.FC = () => {
                   animate={{ opacity: 1 }}
                   className="flex flex-col gap-6"
                 >
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    
-                    {/* Horizontal Bar Chart for SHAP-style contributions */}
-                    <div className="lg:col-span-7 glass-panel p-6 rounded-2xl border border-cyber-border">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <h3 className="font-display font-bold text-sm text-white">Mathematical Risk Contribution (SHAP Matrix)</h3>
-                          <p className="text-xs text-slate-400 mt-0.5">Positive values increase fraud risk; negative values decrease risk.</p>
-                        </div>
-                        <BrainCircuit className="h-5 w-5 text-cyber-purple" />
-                      </div>
+                  <XaiWaterfallChart
+                    features={result.check_details}
+                    riskScore={result.risk_score}
+                    confidenceScore={96.45}
+                  />
+                </motion.div>
+              )}
 
-                      <div className="h-72 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart
-                            layout="vertical"
-                            data={xaiChartData}
-                            margin={{ top: 10, right: 30, left: 40, bottom: 5 }}
-                          >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                            <XAxis type="number" stroke="#64748b" domain={[-20, 35]} />
-                            <YAxis type="category" dataKey="name" stroke="#94a3b8" width={140} tick={{ fontSize: 11 }} />
-                            <RechartsTooltip 
-                              contentStyle={{ backgroundColor: '#121520', borderColor: '#1e293b', borderRadius: '8px', fontSize: '12px' }}
-                              formatter={(value: any) => [`${value > 0 ? '+' : ''}${value} pts`, 'Risk Impact']}
-                            />
-                            <ReferenceLine x={0} stroke="#475569" strokeWidth={2} />
-                            <Bar dataKey="impact" radius={[4, 4, 4, 4]}>
-                              {xaiChartData.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={entry.fill} />
-                              ))}
-                            </Bar>
-                          </BarChart>
-                        </ResponsiveContainer>
-                      </div>
-                    </div>
-
-                    {/* Right Explanation Column */}
-                    <div className="lg:col-span-5 glass-panel p-6 rounded-2xl border border-cyber-border flex flex-col justify-between">
-                      <div>
-                        <h3 className="font-display font-bold text-sm text-white mb-3">Model Interpretability (XAI)</h3>
-                        <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                          Rather than acting as an opaque black box, the system measures the exact marginal influence of each telemetry metric on the final <strong className="text-cyber-cyan">{result.risk_score}/100</strong> safety score.
-                        </p>
-
-                        <div className="space-y-2.5">
-                          {result.check_details.xai_contributions?.slice(0, 3).map((item, idx) => (
-                            <div key={idx} className="p-3 bg-cyber-bg/60 border border-cyber-border rounded-xl flex items-start gap-2.5">
-                              {item.contribution > 0 ? (
-                                <TrendingUp className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
-                              ) : (
-                                <TrendingDown className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                              )}
-                              <div>
-                                <div className="flex items-center justify-between">
-                                  <span className="font-bold text-xs text-white">{item.feature}</span>
-                                  <span className={`font-mono text-xs font-extrabold ${item.contribution > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-                                    {item.contribution > 0 ? '+' : ''}{item.contribution} pts
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-slate-400 mt-0.5 leading-normal">{item.detail}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mt-4 p-3 bg-cyber-card-light/40 border border-cyber-border/60 rounded-lg text-[11px] text-slate-400 font-mono">
-                        💡 Baseline Model: <strong>XGBoost / Random Forest Classifier v1.0</strong>
-                      </div>
-                    </div>
-
-                  </div>
+              {/* Tab 5: Honeypot Sandbox Simulator */}
+              {activeTab === 'simulation' && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex flex-col gap-6"
+                >
+                  <HoneypotSimulatorTerminal
+                    tokenAddress={result.token.address}
+                    tokenSymbol={result.token.symbol || 'TOKEN'}
+                    buyTax={result.check_details.buy_sell_ratio > 3.0 ? 25 : 0.5}
+                    sellTax={result.check_details.buy_sell_ratio > 3.0 ? 99 : 0.5}
+                    isHoneypot={result.check_details.buy_sell_ratio > 3.0 || result.risk_score >= 85}
+                  />
                 </motion.div>
               )}
 

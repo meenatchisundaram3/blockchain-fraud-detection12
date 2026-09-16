@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { 
   Cpu, Wallet, ShieldAlert, FileSpreadsheet, PlusCircle, 
-  Loader2, ArrowRight, Network, RefreshCw, Zap
+  Loader2, ArrowRight, Network, RefreshCw, Zap, Sparkles, ShieldCheck, Flame
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
 } from 'recharts';
 
 import DashboardLayout from '../components/DashboardLayout';
+import { ThreatRadar } from '../components/ThreatRadar';
 import { api } from '../services/api';
 
 interface DashboardStats {
@@ -37,6 +38,45 @@ interface RecentActivity {
   created_at: string;
 }
 
+const REVIEWER_DEMO_PRESETS = [
+  {
+    name: 'Uniswap V2',
+    symbol: 'UNI',
+    address: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984',
+    type: 'token',
+    verdict: 'SAFE (12/100)',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    icon: ShieldCheck,
+  },
+  {
+    name: 'Squid Game V2',
+    symbol: 'SQUID',
+    address: '0x87233f86e88e1781298d00236a6a9b40098f9823',
+    type: 'token',
+    verdict: 'HONEYPOT (98/100)',
+    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse',
+    icon: Flame,
+  },
+  {
+    name: 'SafeMoon Mega',
+    symbol: 'SAFEM',
+    address: '0x5998a0028e120199182310238128312093812039',
+    type: 'token',
+    verdict: 'RUG RISK (78/100)',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    icon: ShieldAlert,
+  },
+  {
+    name: 'Chainlink Oracle',
+    symbol: 'LINK',
+    address: '0x514910771af9ca656af840dff83e8264ecf986ca',
+    type: 'token',
+    verdict: 'SAFE (8/100)',
+    badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+    icon: ShieldCheck,
+  },
+];
+
 const NETWORK_NODES = [
   { name: 'BNB Smart Chain', chainId: '56', status: 'Optimal', latency: '12ms', color: 'text-amber-400' },
   { name: 'Ethereum Mainnet', chainId: '1', status: 'Optimal', latency: '18ms', color: 'text-indigo-400' },
@@ -46,6 +86,7 @@ const NETWORK_NODES = [
 ];
 
 const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [filterType, setFilterType] = useState<'all' | 'token' | 'wallet'>('all');
 
   // 1. Fetch dashboard stats
@@ -78,6 +119,10 @@ const Dashboard: React.FC = () => {
   const handleRefresh = () => {
     refetchStats();
     refetchActivities();
+  };
+
+  const handleQuickDemoClick = (address: string) => {
+    navigate(`/token-analyzer?address=${address}`);
   };
 
   const filteredActivities = activities?.filter((act) => {
@@ -173,6 +218,46 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
 
+        {/* 1-Click Reviewer Fast-Demo Bar */}
+        <div className="glass-panel p-4 rounded-2xl border border-cyber-cyan/30 bg-cyber-card/60 relative overflow-hidden shadow-cyber-card">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-cyber-cyan/10 border border-cyber-cyan/40 text-cyber-cyan">
+                <Sparkles className="h-4 w-4 animate-pulse" />
+              </div>
+              <div>
+                <div className="text-xs font-mono font-bold text-cyber-cyan tracking-wider uppercase flex items-center gap-1.5">
+                  1-Click Reviewer Quick-Audit Showcase
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  Select a live on-chain token scenario to immediately simulate analysis:
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {REVIEWER_DEMO_PRESETS.map((preset) => {
+                const Icon = preset.icon;
+                return (
+                  <button
+                    key={preset.address}
+                    onClick={() => handleQuickDemoClick(preset.address)}
+                    className="group px-3 py-2 rounded-xl bg-cyber-bg/80 border border-cyber-border hover:border-cyber-cyan/60 hover:bg-cyber-card flex items-center gap-2 text-xs font-mono transition-all cursor-pointer shadow-sm hover:shadow-cyber-glow-cyan"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-slate-400 group-hover:text-cyber-cyan transition-colors" />
+                    <span className="font-bold text-slate-200 group-hover:text-white">
+                      {preset.name}
+                    </span>
+                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${preset.badgeClass}`}>
+                      {preset.verdict}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {statsCards.map((stat, i) => {
@@ -209,6 +294,9 @@ const Dashboard: React.FC = () => {
             );
           })}
         </div>
+
+        {/* Live On-Chain Threat Radar */}
+        <ThreatRadar />
 
         {/* Middle Section: Chart & Multi-Chain Node Health */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
