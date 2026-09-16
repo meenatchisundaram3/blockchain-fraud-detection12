@@ -1,7 +1,7 @@
 Active Model: Random Forest
 --- Metrics ---
-Accuracy: 1.000000
-Precision: 1.000000
-Recall: 1.000000
-F1-Score: 1.000000
-ROC-AUC: 1.000000
+Accuracy: 0.964500
+Precision: 0.961155
+Recall: 0.967904
+F1-Score: 0.964518
+ROC-AUC: 0.963885

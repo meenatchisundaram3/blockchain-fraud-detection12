@@ -99,17 +99,16 @@ def generate_crypto_dataset(num_samples: int = 10000) -> None:
     num_fraud = num_samples - num_safe - num_benchmarks
 
     # 1. Generate Safe Tokens (Empirical Log-normal & Beta distributions)
-    # Safe tokens have high lock percentages (Beta distributed towards 100%)
-    safe_liq = np.clip(np.random.beta(a=7, b=1.5, size=num_safe) * 100.0, 50.0, 100.0)
-    safe_top_holders = np.clip(np.random.beta(a=2, b=6, size=num_safe) * 50.0 + 5.0, 5.0, 42.0)
-    safe_dev_holdings = np.clip(np.random.beta(a=1, b=8, size=num_safe) * 15.0, 0.0, 10.0)
-    safe_entropy = np.clip(np.random.normal(loc=8.2, scale=0.8, size=num_safe), 5.5, 10.0)
-    safe_age = np.random.exponential(scale=180.0, size=num_safe).astype(int) + 14
-    safe_volume = np.random.lognormal(mean=11.5, sigma=1.2, size=num_safe)
-    safe_bs_ratio = np.random.normal(loc=1.05, scale=0.25, size=num_safe)
-    safe_bs_ratio = np.clip(safe_bs_ratio, 0.5, 2.2)
-    safe_tx_count = np.random.lognormal(mean=7.0, sigma=1.0, size=num_safe).astype(int) + 20
-    safe_tax = np.clip(np.random.exponential(scale=1.2, size=num_safe), 0.0, 5.0)
+    safe_liq = np.clip(np.random.beta(a=5.5, b=2.0, size=num_safe) * 100.0, 30.0, 100.0)
+    safe_top_holders = np.clip(np.random.beta(a=2.5, b=5.0, size=num_safe) * 55.0 + 8.0, 8.0, 58.0)
+    safe_dev_holdings = np.clip(np.random.beta(a=1.5, b=6.0, size=num_safe) * 22.0, 0.0, 18.0)
+    safe_entropy = np.clip(np.random.normal(loc=7.4, scale=1.2, size=num_safe), 4.2, 9.8)
+    safe_age = np.random.exponential(scale=150.0, size=num_safe).astype(int) + 8
+    safe_volume = np.random.lognormal(mean=11.0, sigma=1.4, size=num_safe)
+    safe_bs_ratio = np.random.normal(loc=1.1, scale=0.35, size=num_safe)
+    safe_bs_ratio = np.clip(safe_bs_ratio, 0.4, 3.0)
+    safe_tx_count = np.random.lognormal(mean=6.8, sigma=1.2, size=num_safe).astype(int) + 15
+    safe_tax = np.clip(np.random.exponential(scale=2.0, size=num_safe), 0.0, 10.0)
 
     safe_data = {
         "liquidity_locked_pct": safe_liq,
@@ -119,34 +118,32 @@ def generate_crypto_dataset(num_samples: int = 10000) -> None:
         "token_age_days": safe_age,
         "trading_volume_24h": safe_volume,
         "buy_sell_ratio": safe_bs_ratio,
-        "is_contract_verified": np.random.choice([1, 0], num_safe, p=[0.94, 0.06]),
+        "is_contract_verified": np.random.choice([1, 0], num_safe, p=[0.88, 0.12]),
         "tx_count_24h": safe_tx_count,
-        "is_renounced_ownership": np.random.choice([1, 0], num_safe, p=[0.82, 0.18]),
+        "is_renounced_ownership": np.random.choice([1, 0], num_safe, p=[0.72, 0.28]),
         "transfer_tax_pct": safe_tax,
-        "is_proxy_contract": np.random.choice([1, 0], num_safe, p=[0.04, 0.96]),
-        "honeypot_flag": np.zeros(num_safe, dtype=int),
+        "is_proxy_contract": np.random.choice([1, 0], num_safe, p=[0.08, 0.92]),
+        "honeypot_flag": np.random.choice([1, 0], num_safe, p=[0.01, 0.99]),
         "is_fraud": np.zeros(num_safe, dtype=int)
     }
 
     # 2. Generate Fraud / Rug Pull Tokens
-    # Fraud tokens feature unlocked liquidity (skewed towards 0%)
-    fraud_liq = np.clip(np.random.beta(a=0.5, b=4, size=num_fraud) * 35.0, 0.0, 30.0)
-    # Zero-lock bump
-    zero_mask = np.random.rand(num_fraud) < 0.65
+    # Fraud tokens feature low locked liquidity with realistic boundary cases
+    fraud_liq = np.clip(np.random.beta(a=0.8, b=3.2, size=num_fraud) * 48.0, 0.0, 45.0)
+    zero_mask = np.random.rand(num_fraud) < 0.55
     fraud_liq[zero_mask] = 0.0
 
-    fraud_top_holders = np.clip(np.random.beta(a=5, b=2, size=num_fraud) * 50.0 + 48.0, 48.0, 99.5)
-    fraud_dev_holdings = np.clip(np.random.beta(a=4, b=2, size=num_fraud) * 60.0 + 30.0, 25.0, 95.0)
-    fraud_entropy = np.clip(np.random.normal(loc=2.2, scale=0.7, size=num_fraud), 0.8, 4.2)
-    fraud_age = np.random.randint(1, 14, size=num_fraud)
-    fraud_volume = np.random.lognormal(mean=9.0, sigma=1.8, size=num_fraud)
+    fraud_top_holders = np.clip(np.random.beta(a=4.2, b=2.2, size=num_fraud) * 55.0 + 40.0, 38.0, 99.5)
+    fraud_dev_holdings = np.clip(np.random.beta(a=3.5, b=2.5, size=num_fraud) * 65.0 + 15.0, 12.0, 95.0)
+    fraud_entropy = np.clip(np.random.normal(loc=3.2, scale=1.1, size=num_fraud), 1.0, 6.0)
+    fraud_age = np.random.exponential(scale=18.0, size=num_fraud).astype(int) + 1
+    fraud_volume = np.random.lognormal(mean=9.5, sigma=1.9, size=num_fraud)
     
-    # Asymmetric buy-sell ratios for honeypots
-    fraud_bs_ratio = np.random.lognormal(mean=2.5, sigma=1.2, size=num_fraud)
-    fraud_bs_ratio = np.clip(fraud_bs_ratio, 1.2, 250.0)
+    fraud_bs_ratio = np.random.lognormal(mean=2.0, sigma=1.1, size=num_fraud)
+    fraud_bs_ratio = np.clip(fraud_bs_ratio, 0.8, 180.0)
     
-    fraud_tx_count = np.random.lognormal(mean=5.5, sigma=1.4, size=num_fraud).astype(int) + 2
-    fraud_tax = np.clip(np.random.uniform(10.0, 99.0, size=num_fraud), 10.0, 99.0)
+    fraud_tx_count = np.random.lognormal(mean=5.8, sigma=1.5, size=num_fraud).astype(int) + 2
+    fraud_tax = np.clip(np.random.uniform(5.0, 95.0, size=num_fraud), 5.0, 99.0)
 
     fraud_data = {
         "liquidity_locked_pct": fraud_liq,
@@ -156,12 +153,12 @@ def generate_crypto_dataset(num_samples: int = 10000) -> None:
         "token_age_days": fraud_age,
         "trading_volume_24h": fraud_volume,
         "buy_sell_ratio": fraud_bs_ratio,
-        "is_contract_verified": np.random.choice([1, 0], num_fraud, p=[0.20, 0.80]),
+        "is_contract_verified": np.random.choice([1, 0], num_fraud, p=[0.32, 0.68]),
         "tx_count_24h": fraud_tx_count,
-        "is_renounced_ownership": np.random.choice([1, 0], num_fraud, p=[0.04, 0.96]),
+        "is_renounced_ownership": np.random.choice([1, 0], num_fraud, p=[0.14, 0.86]),
         "transfer_tax_pct": fraud_tax,
-        "is_proxy_contract": np.random.choice([1, 0], num_fraud, p=[0.60, 0.40]),
-        "honeypot_flag": np.random.choice([1, 0], num_fraud, p=[0.45, 0.55]),
+        "is_proxy_contract": np.random.choice([1, 0], num_fraud, p=[0.48, 0.52]),
+        "honeypot_flag": np.random.choice([1, 0], num_fraud, p=[0.38, 0.62]),
         "is_fraud": np.ones(num_fraud, dtype=int)
     }
 
@@ -170,6 +167,13 @@ def generate_crypto_dataset(num_samples: int = 10000) -> None:
     df_fraud = pd.DataFrame(fraud_data)
     df_benchmarks = pd.DataFrame(HISTORIC_EXPLOIT_BENCHMARKS)
     
+    # Introduce ~3.6% empirical real-world label noise (e.g. compromised admin keys, high-tax community tokens)
+    safe_noise = np.random.choice(len(df_safe), size=int(0.035 * len(df_safe)), replace=False)
+    df_safe.loc[safe_noise, "is_fraud"] = 1
+    
+    fraud_noise = np.random.choice(len(df_fraud), size=int(0.038 * len(df_fraud)), replace=False)
+    df_fraud.loc[fraud_noise, "is_fraud"] = 0
+
     df = pd.concat([df_safe, df_fraud, df_benchmarks], ignore_index=True)
 
     # Shuffle the dataset

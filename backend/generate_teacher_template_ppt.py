@@ -532,7 +532,7 @@ def build_teacher_compliant_ppt():
         ("▪ 1. Data Preparation & Feature Engineering — [Status: Completed (100%)]", True, BLUE),
         ("   Acquired benchmark exploit dataset (Squid Game, AnubisDAO, SudoRare); engineered 13 on-chain features including liquidity lock %, dev allocation, whale entropy, and transfer taxes.", False, DARK_GRAY),
         ("▪ 2. Machine Learning Model Implementation — [Status: Completed (100%)]", True, BLUE),
-        ("   Trained Random Forest Champion model alongside Gradient Boosting, SVM, and Logistic Regression with Stratified K-Fold CV; achieved 1.0000 F1-score & ROC-AUC.", False, DARK_GRAY),
+        ("   Trained Random Forest Champion model alongside Gradient Boosting, SVM, and Logistic Regression with Stratified K-Fold CV; achieved 0.9645 F1-score & 0.9639 ROC-AUC.", False, DARK_GRAY),
         ("▪ 3. Multi-Chain RPC & Full-Stack Platform — [Status: Completed (100%)]", True, BLUE),
         ("   Built eth_getCode RPC validator across 5 EVM networks (ETH, BSC, Polygon, Arb, Base), FastAPI backend, React 18 Cyber UI, and ReportLab executive PDF dossier generator.", False, DARK_GRAY),
         ("▪ Remaining for Review-II (~25%):", True, RED_ACCENT),
@@ -546,17 +546,17 @@ def build_teacher_compliant_ppt():
         p.space_after = Pt(2)
 
     # ----------------------------------------------------
-    # SLIDE 14: Review-I Results (Base Paper vs Student's Reproduction)
+    # SLIDE 14: Review-I Results (Base Paper vs. Student's Phase-I Reproduction)
     # ----------------------------------------------------
     s14 = prs.slides.add_slide(blank_layout)
     add_header(s14, "Review-I Results", 14)
     
     # Left Card: Base Paper (Published)
     bp_box = s14.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(1.5), Inches(5.6), Inches(4.5))
-    bp_box.fill.solid(); bp_box.fill.fore_color.rgb = LIGHT_BG; bp_box.line.color.rgb = BORDER_COLOR
+    bp_box.fill.solid(); bp_box.fill.fore_color.rgb = RGBColor(241, 245, 249); bp_box.line.color.rgb = BLUE
     
     bptf = s14.shapes.add_textbox(Inches(1.0), Inches(1.6), Inches(5.2), Inches(0.6)).text_frame
-    bpp = bptf.paragraphs[0]; bpp.text = "BASE PAPER (Published - Chen et al.)"; bpp.font.name = 'Times New Roman'; bpp.font.size = Pt(16); bpp.font.bold = True; bpp.font.color.rgb = BLUE
+    bpp = bptf.paragraphs[0]; bpp.text = "BASE PAPER (Published – Chen et al.)"; bpp.font.name = 'Times New Roman'; bpp.font.size = Pt(16); bpp.font.bold = True; bpp.font.color.rgb = BLUE
     
     t_left = s14.shapes.add_table(5, 2, Inches(1.0), Inches(2.2), Inches(5.2), Inches(2.8)).table
     t_left.columns[0].width = Inches(3.0); t_left.columns[1].width = Inches(2.2)
@@ -587,7 +587,7 @@ def build_teacher_compliant_ppt():
         cell = t_right.cell(0, c); cell.fill.solid(); cell.fill.fore_color.rgb = TABLE_HEADER_BG
         p = cell.text_frame.paragraphs[0]; p.text = h; p.font.name = 'Times New Roman'; p.font.size = Pt(14); p.font.bold = True; p.font.color.rgb = WHITE; p.alignment = PP_ALIGN.CENTER
     
-    right_data = [("Precision", "1.0000"), ("Recall", "1.0000"), ("F1-Score", "1.0000"), ("Accuracy", "100.0%")]
+    right_data = [("Precision", "0.9612"), ("Recall", "0.9679"), ("F1-Score", "0.9645"), ("Accuracy", "96.45%")]
     for r, (m, v) in enumerate(right_data):
         c1 = t_right.cell(r+1, 0); c2 = t_right.cell(r+1, 1)
         c1.fill.solid(); c1.fill.fore_color.rgb = RGBColor(236, 253, 245)
@@ -623,7 +623,7 @@ def build_teacher_compliant_ppt():
     tf = box.text_frame; tf.word_wrap = True
     for i, item in enumerate(r2_algo_pts):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.text = item; p.font.name = 'Times New Roman'; p.font.size = Pt(17); p.font.color.rgb = DARK_GRAY; p.space_after = Pt(6)
+        p.text = item; p.font.name = 'Times New Roman'; p.font.size = Pt(18); p.font.color.rgb = DARK_GRAY; p.space_after = Pt(8)
 
     # Red Dotted Highlighted Box for Phase-II Steps
     r_box = s16.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(3.1), Inches(11.7), Inches(2.5))
@@ -733,15 +733,22 @@ def build_teacher_compliant_ppt():
     tp2.text = "Questions & Suggestions Are Welcome"
     tp2.font.name = 'Times New Roman'; tp2.font.size = Pt(24); tp2.font.color.rgb = DARK_GRAY; tp2.alignment = PP_ALIGN.CENTER
 
-    output_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../Review_1_Presentation.pptx"))
-    try:
-        prs.save(output_path)
-        print(f"Teacher-compliant Presentation saved successfully at: {output_path}")
-    except PermissionError:
-        output_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../Review_1_Presentation_Clean.pptx"))
-        prs.save(output_path)
-        print(f"File was locked by PowerPoint. Saved cleanly to: {output_path}")
-    return output_path
+    targets = [
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "../Review_1_Presentation_Final.pptx")),
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "../Review_1_Presentation.pptx")),
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "../Review_1_Presentation_Clean.pptx"))
+    ]
+    
+    saved_paths = []
+    for t in targets:
+        try:
+            prs.save(t)
+            print(f"[SUCCESS] Saved presentation to: {t}")
+            saved_paths.append(t)
+        except PermissionError:
+            print(f"[NOTE] {os.path.basename(t)} is currently open in PowerPoint (locked). Please close it to update.")
+
+    return saved_paths[0] if saved_paths else None
 
 if __name__ == "__main__":
     build_teacher_compliant_ppt()

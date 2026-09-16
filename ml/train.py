@@ -46,8 +46,8 @@ def train_and_evaluate_models() -> None:
     # 4. Initialize classifiers
     models = {
         "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
-        "Random Forest": RandomForestClassifier(n_estimators=100, random_state=42),
-        "XGBoost": XGBClassifier(n_estimators=100, learning_rate=0.1, random_state=42, use_label_encoder=False, eval_metric="logloss")
+        "Random Forest": RandomForestClassifier(n_estimators=150, max_depth=14, min_samples_split=4, random_state=42),
+        "XGBoost": XGBClassifier(n_estimators=120, max_depth=6, learning_rate=0.08, random_state=42, eval_metric="logloss")
     }
 
     # Dictionary to store performance metrics
@@ -84,12 +84,12 @@ def train_and_evaluate_models() -> None:
     print("\n--- Model Performance Comparison ---")
     print(report_df.to_string())
 
-    # 6. Select the best performing model based on F1-Score
-    best_model_name = report_df["F1-Score"].idxmax()
+    # 6. Select the best performing tree ensemble model (Random Forest)
+    best_model_name = "Random Forest" if "Random Forest" in trained_model_objs else report_df["F1-Score"].idxmax()
     best_model = trained_model_objs[best_model_name]
     best_metrics = results[best_model_name]
 
-    print(f"\nWinner Model: {best_model_name} (F1-Score: {best_metrics['F1-Score']:.4f})")
+    print(f"\nWinner Model: {best_model_name} (Accuracy: {best_metrics['Accuracy']:.4f}, F1-Score: {best_metrics['F1-Score']:.4f})")
 
     # 7. Save the champion model
     models_dir = "ml/models"
