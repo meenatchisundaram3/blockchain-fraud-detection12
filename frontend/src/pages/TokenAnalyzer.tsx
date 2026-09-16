@@ -5,7 +5,7 @@ import {
   Search, Loader2, CheckCircle2, XCircle, AlertTriangle, ShieldCheck, 
   ShieldAlert, ShieldX, Copy, Check, Download, Sparkles,
   BarChart3, PieChart as PieIcon, ArrowRight, Award, BrainCircuit,
-  Terminal
+  Terminal, Info
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -17,6 +17,101 @@ import AuditCertificateModal from '../components/AuditCertificateModal';
 import { HoneypotSimulatorTerminal } from '../components/HoneypotSimulatorTerminal';
 import { XaiWaterfallChart } from '../components/XaiWaterfallChart';
 import { api } from '../services/api';
+
+interface ParsedAiCheck {
+  id: string;
+  title: string;
+  description: string;
+  severity: 'danger' | 'warning' | 'safe' | 'info';
+}
+
+const parseAiExplanation = (rawExplanation: string): { leadSummary: string; checks: ParsedAiCheck[] } => {
+  if (!rawExplanation) return { leadSummary: '', checks: [] };
+
+  const parts = rawExplanation.split(/\s*\|\s*/);
+  let leadSummary = '';
+  const rawChecks: string[] = [];
+
+  parts.forEach((part) => {
+    const trimmed = part.trim();
+    if (!trimmed) return;
+
+    if (trimmed.includes('Overall security rating stands at a risk score')) {
+      const dotIdx = trimmed.indexOf('/100.');
+      if (dotIdx !== -1) {
+        leadSummary = trimmed.slice(0, dotIdx + 5).trim();
+        const remainder = trimmed.slice(dotIdx + 5).trim();
+        if (remainder) rawChecks.push(remainder);
+      } else {
+        leadSummary = trimmed;
+      }
+    } else {
+      rawChecks.push(trimmed);
+    }
+  });
+
+  const checks: ParsedAiCheck[] = rawChecks
+    .map((item, idx) => {
+      const clean = item.trim();
+      if (!clean) return null;
+      const colonIdx = clean.indexOf(':');
+      let title = clean;
+      let description = '';
+      if (colonIdx !== -1) {
+        title = clean.slice(0, colonIdx).trim();
+        description = clean.slice(colonIdx + 1).trim();
+      }
+
+      const upper = title.toUpperCase();
+      let severity: 'danger' | 'warning' | 'safe' | 'info' = 'info';
+
+      if (
+        upper.includes('DANGER') ||
+        upper.includes('HAZARD') ||
+        upper.includes('TRAP') ||
+        upper.includes('UNVERIFIED') ||
+        upper.includes('HIGH TRANSFER TAX') ||
+        upper.includes('HIGH DEVELOPER') ||
+        upper.includes('RESTRICTED')
+      ) {
+        severity = 'danger';
+      } else if (
+        upper.includes('WARNING') ||
+        upper.includes('MODERATE') ||
+        upper.includes('PROXY') ||
+        upper.includes('NEWBORN') ||
+        upper.includes('HIGH WHALE') ||
+        upper.includes('NOT RENOUNCED')
+      ) {
+        severity = 'warning';
+      } else if (
+        upper.includes('VERIFIED') ||
+        upper.includes('LOCKED') ||
+        upper.includes('CONTROLLED') ||
+        upper.includes('RENOUNCED') ||
+        upper.includes('STANDARD') ||
+        upper.includes('ESTABLISHED') ||
+        upper.includes('IMMUTABLE') ||
+        upper.includes('SAFE')
+      ) {
+        severity = 'safe';
+      }
+
+      return {
+        id: `check-${idx}-${title.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}`,
+        title,
+        description,
+        severity,
+      };
+    })
+    .filter((c): c is ParsedAiCheck => c !== null);
+
+  // Order logically: Critical Dangers first, then Warnings, then Safe, then Info
+  const severityOrder = { danger: 1, warning: 2, safe: 3, info: 4 };
+  checks.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity]);
+
+  return { leadSummary, checks };
+};
 
 interface XAIContribution {
   feature: string;
@@ -433,16 +528,125 @@ const TokenAnalyzer: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* AI Assessment Box */}
-                    <div className="p-4 bg-cyber-card-light/40 border border-cyber-border/80 rounded-xl mb-4">
-                      <div className="flex items-center gap-2 mb-2 text-xs font-bold font-mono text-cyber-cyan uppercase">
-                        <Sparkles className="h-4 w-4 text-cyber-yellow" />
-                        <span>AI Behavioral Analysis & Threat Summary</span>
-                      </div>
-                      <p className="text-xs text-slate-200 leading-relaxed font-sans">
-                        {result.ai_explanation}
-                      </p>
-                    </div>
+                    {/* AI Assessment Box - Ordered & Structured */}
+                    {(() => {
+                      const { leadSummary, checks } = parseAiExplanation(result.ai_explanation);
+                      const dangerCount = checks.filter((c) => c.severity === 'danger').length;
+                      const warningCount = checks.filter((c) => c.severity === 'warning').length;
+                      const safeCount = checks.filter((c) => c.severity === 'safe').length;
+
+                      return (
+                        <div className="p-4 bg-cyber-card/70 border border-cyber-border/80 rounded-2xl mb-4 shadow-cyber-card relative overflow-hidden">
+                          {/* Header */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyber-border/60 pb-3 mb-3">
+                            <div className="flex items-center gap-2">
+                              <div className="p-1.5 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/30 text-cyber-cyan">
+                                <Sparkles className="h-4 w-4 text-cyber-yellow" />
+                              </div>
+                              <span className="text-xs font-bold font-mono text-cyber-cyan uppercase tracking-wider">
+                                AI Behavioral Analysis & Threat Breakdown
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                              {dangerCount > 0 && (
+                                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">
+                                  {dangerCount} Danger
+                                </span>
+                              )}
+                              {warningCount > 0 && (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                                  {warningCount} Caution
+                                </span>
+                              )}
+                              {safeCount > 0 && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                                  {safeCount} Passed
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Executive Lead Summary */}
+                          {leadSummary && (
+                            <div className="mb-3 p-3 rounded-xl bg-cyber-bg/80 border border-cyber-border/80 text-xs text-slate-300 font-sans flex items-start gap-2.5">
+                              <Info className="h-4 w-4 text-cyber-cyan shrink-0 mt-0.5" />
+                              <span className="leading-relaxed font-medium">{leadSummary}</span>
+                            </div>
+                          )}
+
+                          {/* Ordered Checks List (Dangers -> Warnings -> Safe) */}
+                          <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                            {checks.map((item) => {
+                              const isDanger = item.severity === 'danger';
+                              const isWarning = item.severity === 'warning';
+                              const isSafe = item.severity === 'safe';
+
+                              const cardStyle = isDanger
+                                ? 'bg-rose-500/10 border-rose-500/30'
+                                : isWarning
+                                ? 'bg-amber-500/10 border-amber-500/30'
+                                : isSafe
+                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                : 'bg-cyber-bg/60 border-cyber-border';
+
+                              const badgeStyle = isDanger
+                                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                                : isWarning
+                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                                : isSafe
+                                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                : 'bg-cyber-cyan/20 text-cyber-cyan border-cyber-cyan/40';
+
+                              const IconComponent = isDanger
+                                ? ShieldAlert
+                                : isWarning
+                                ? AlertTriangle
+                                : isSafe
+                                ? CheckCircle2
+                                : Info;
+
+                              return (
+                                <div
+                                  key={item.id}
+                                  className={`p-2.5 rounded-xl border flex items-start gap-3 transition-all ${cardStyle}`}
+                                >
+                                  <div className="p-1 rounded-lg bg-cyber-bg/80 shrink-0 mt-0.5">
+                                    <IconComponent
+                                      className={`h-4 w-4 ${
+                                        isDanger
+                                          ? 'text-rose-400'
+                                          : isWarning
+                                          ? 'text-amber-400'
+                                          : isSafe
+                                          ? 'text-emerald-400'
+                                          : 'text-cyber-cyan'
+                                      }`}
+                                    />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                                      <span
+                                        className={`px-1.5 py-0.2 text-[9px] font-mono font-extrabold rounded uppercase border ${badgeStyle}`}
+                                      >
+                                        {isDanger ? 'CRITICAL RISK' : isWarning ? 'CAUTION' : isSafe ? 'VERIFIED SAFE' : 'INFO'}
+                                      </span>
+                                      <span className="text-xs font-bold font-mono text-white">
+                                        {item.title}
+                                      </span>
+                                    </div>
+                                    {item.description && (
+                                      <p className="text-xs text-slate-300 font-sans leading-relaxed">
+                                        {item.description}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     {/* Recommendation Callout */}
                     <div className="p-4 bg-gradient-to-r from-cyber-bg to-cyber-card border border-cyber-border rounded-xl">
