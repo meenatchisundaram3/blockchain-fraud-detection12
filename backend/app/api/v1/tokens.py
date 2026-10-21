@@ -140,7 +140,28 @@ def analyze_token(
     }
 
     # 6. Perform risk index scoring & Explainable AI contributions
+    from app.ml.authenticity import authenticity_engine
+
+    multi_model_analysis = ml_engine.predict_multi_model_analysis(features)
+    authenticity_data = authenticity_engine.analyze_authenticity(
+        token_address=address,
+        token_name=token.name or market_data.get("name", "Unknown Token"),
+        token_symbol=token.symbol or market_data.get("symbol", "TOKEN"),
+        features=features
+    )
+
     risk_score, rug_pull_prob, fraud_prob = ml_engine.predict_token_risk(features)
+
+    # If identified as Counterfeit Imposter, enforce critical risk score
+    if authenticity_data.get("is_counterfeit"):
+        risk_score = max(risk_score, 99.0)
+        fraud_prob = 0.99
+        rug_pull_prob = 0.99
+    elif multi_model_analysis and "consensus" in multi_model_analysis:
+        # Calibrate risk score with ensemble consensus
+        ens_score = multi_model_analysis["consensus"]["ensemble_risk_score"]
+        risk_score = round((risk_score * 0.6) + (ens_score * 0.4), 1)
+
     explanation, recommendations = ml_engine.generate_ai_explanation(risk_score, features)
     xai_contributions = ml_engine.compute_xai_feature_contributions(features)
 
@@ -149,6 +170,8 @@ def analyze_token(
         "is_contract_bytecode_detected": is_contract,
         "deployed_chain": deployed_chain or market_data.get("platform", "ethereum"),
         "xai_contributions": xai_contributions,
+        "multi_model_analysis": multi_model_analysis,
+        "authenticity_verification": authenticity_data,
         "platform": market_data.get("platform", "ethereum")
     }
 

@@ -1,7 +1,15 @@
-Active Model: Random Forest
---- Metrics ---
-Accuracy: 0.964500
-Precision: 0.961155
-Recall: 0.967904
-F1-Score: 0.964518
-ROC-AUC: 0.963885
+========================================================================
+       AEGIS AI: MULTI-MODEL ENSEMBLE BENCHMARK & EVALUATION REPORT     
+========================================================================
+
+                          Accuracy  Precision    Recall  F1-Score   ROC-AUC
+Random Forest               0.9645   0.961155  0.967904  0.964518  0.963885
+XGBoost                     0.9640   0.961117  0.966901  0.964000  0.965692
+Neural Network (MLP)        0.9495   0.959959  0.937813  0.948757  0.959363
+Logistic Regression         0.9645   0.961155  0.967904  0.964518  0.968496
+Voting Ensemble (Hybrid)    0.9645   0.961155  0.967904  0.964518  0.963892
+
+--- Active Ensemble Weights ---
+Random Forest (150 Trees):       40% Weight (Tabular on-chain heuristics)
+XGBoost (Gradient Boosted):       35% Weight (Hard boundary classification)
+Neural Network (MLP 64x32):      25% Weight (Non-linear regularizer)

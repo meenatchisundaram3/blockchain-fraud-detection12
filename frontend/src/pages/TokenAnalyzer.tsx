@@ -5,7 +5,7 @@ import {
   Search, Loader2, CheckCircle2, XCircle, AlertTriangle, ShieldCheck, 
   ShieldAlert, ShieldX, Copy, Check, Download, Sparkles,
   BarChart3, PieChart as PieIcon, ArrowRight, Award, BrainCircuit,
-  Terminal, Info
+  Terminal, Info, Cpu
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -16,6 +16,8 @@ import DashboardLayout from '../components/DashboardLayout';
 import AuditCertificateModal from '../components/AuditCertificateModal';
 import { HoneypotSimulatorTerminal } from '../components/HoneypotSimulatorTerminal';
 import { XaiWaterfallChart } from '../components/XaiWaterfallChart';
+import { TokenAuthenticityBanner } from '../components/TokenAuthenticityBanner';
+import { MultiModelEnsembleCard } from '../components/MultiModelEnsembleCard';
 import { api } from '../services/api';
 
 interface ParsedAiCheck {
@@ -150,6 +152,8 @@ interface TokenAnalysisResponse {
     is_renounced_ownership: boolean;
     platform?: string;
     xai_contributions?: XAIContribution[];
+    multi_model_analysis?: any;
+    authenticity_verification?: any;
   };
   ai_explanation: string;
   recommendations: string;
@@ -170,7 +174,7 @@ const TokenAnalyzer: React.FC = () => {
   const [scanStep, setScanStep] = useState(0);
   const [copied, setCopied] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'security' | 'distribution' | 'xai' | 'simulation'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'security' | 'distribution' | 'xai' | 'simulation' | 'ensemble'>('overview');
   const [aiFilter, setAiFilter] = useState<'all' | 'issues' | 'passed'>('all');
 
   const steps = [
@@ -441,6 +445,14 @@ const TokenAnalyzer: React.FC = () => {
               transition={{ duration: 0.4 }}
               className="flex flex-col gap-6"
             >
+              {/* Token Authenticity & Imposter Clone Verification Banner */}
+              <TokenAuthenticityBanner
+                authenticity={result.check_details?.authenticity_verification}
+                tokenName={result.token.name}
+                tokenSymbol={result.token.symbol}
+                tokenAddress={result.token.address}
+              />
+
               {/* Top Banner: Token Identity & Safety Rating Hero */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
@@ -747,6 +759,17 @@ const TokenAnalyzer: React.FC = () => {
                   <Terminal className="h-4 w-4 text-amber-400" />
                   Honeypot Sandbox Simulator
                 </button>
+                <button
+                  onClick={() => setActiveTab('ensemble')}
+                  className={`px-4 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                    activeTab === 'ensemble'
+                      ? 'border-cyber-cyan text-cyber-cyan bg-cyber-cyan/5'
+                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Cpu className="h-4 w-4 text-cyber-cyan" />
+                  Multi-Model Ensemble (Review-2)
+                </button>
               </div>
 
               {/* Tab 1: Market & Liquidity Overview */}
@@ -998,6 +1021,19 @@ const TokenAnalyzer: React.FC = () => {
                     buyTax={result.check_details.buy_sell_ratio > 3.0 ? 25 : 0.5}
                     sellTax={result.check_details.buy_sell_ratio > 3.0 ? 99 : 0.5}
                     isHoneypot={result.check_details.buy_sell_ratio > 3.0 || result.risk_score >= 85}
+                  />
+                </motion.div>
+              )}
+
+              {/* Tab 6: Multi-Model Ensemble Consensus (Review-2) */}
+              {activeTab === 'ensemble' && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex flex-col gap-6"
+                >
+                  <MultiModelEnsembleCard
+                    multiModel={result.check_details?.multi_model_analysis}
                   />
                 </motion.div>
               )}
