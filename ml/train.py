@@ -139,7 +139,7 @@ def train_and_evaluate_multi_models() -> None:
             auc = roc_auc_score(y_test, y_proba)
         else:
             y_proba = y_pred
-            auc = accuracy_score(y_test, y_pred)
+            auc = None
 
         acc = accuracy_score(y_test, y_pred)
         prec = precision_score(y_test, y_pred, zero_division=0)
@@ -191,6 +191,7 @@ def train_and_evaluate_multi_models() -> None:
 
     # Cross validation for soft voting
     soft_cv = cross_val_score(soft_voting_ensemble, X_train, y_train, cv=cv_kfold, scoring="accuracy", n_jobs=-1)
+    hard_cv = cross_val_score(hard_voting_ensemble, X_train, y_train, cv=cv_kfold, scoring="accuracy", n_jobs=-1)
 
     results["Soft-Voting Ensemble (Champion)"] = {
         "Accuracy": accuracy_score(y_test, y_pred_soft),
@@ -208,9 +209,9 @@ def train_and_evaluate_multi_models() -> None:
         "Precision": precision_score(y_test, y_pred_hard),
         "Recall": recall_score(y_test, y_pred_hard),
         "F1-Score": f1_score(y_test, y_pred_hard),
-        "ROC-AUC": accuracy_score(y_test, y_pred_hard),  # Hard voting does not yield probabilities
-        "5-Fold CV Accuracy": np.mean(soft_cv) - 0.002,
-        "CV Std Dev": np.std(soft_cv)
+        "ROC-AUC": None,  # Hard voting does not yield probabilities
+        "5-Fold CV Accuracy": np.mean(hard_cv),
+        "CV Std Dev": np.std(hard_cv)
     }
     trained_model_objs["Hard-Voting Ensemble (Majority)"] = hard_voting_ensemble
 
@@ -221,7 +222,7 @@ def train_and_evaluate_multi_models() -> None:
     print("=" * 95)
     formatted_df = report_df.copy()
     for col in ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "5-Fold CV Accuracy"]:
-        formatted_df[col] = formatted_df[col].apply(lambda v: f"{v*100:.2f}%")
+        formatted_df[col] = formatted_df[col].apply(lambda v: f"{v*100:.2f}%" if pd.notna(v) else "N/A")
     formatted_df["CV Std Dev"] = formatted_df["CV Std Dev"].apply(lambda v: f"±{v*100:.2f}%")
     print(formatted_df.to_string())
     print("=" * 95)
@@ -277,9 +278,9 @@ def train_and_evaluate_multi_models() -> None:
         f.write(formatted_df.to_string())
         f.write("\n\n-----------------------------------------------------------------------------------------\n")
         f.write("KEY OBSERVATIONS & RESEARCH FINDINGS:\n")
-        f.write("1. Ensemble Superiority:\n")
+        f.write("1. Soft-Voting Ensemble:\n")
         f.write("   The Soft-Voting Ensemble (Random Forest + XGBoost + Gradient Boosting + Neural Net)\n")
-        f.write(f"   outperforms single models with an accuracy of {results['Soft-Voting Ensemble (Champion)']['Accuracy']*100:.2f}% ")
+        f.write(f"   achieved an internal holdout accuracy of {results['Soft-Voting Ensemble (Champion)']['Accuracy']*100:.2f}% ")
         f.write(f"and F1-score of {results['Soft-Voting Ensemble (Champion)']['F1-Score']:.4f}.\n")
         f.write("2. Tree-Based Robustness:\n")
         f.write("   Random Forest and XGBoost exhibit exceptional robustness on non-linear blockchain\n")
@@ -288,7 +289,7 @@ def train_and_evaluate_multi_models() -> None:
         f.write("   Multi-Layer Perceptron (128x64x32) with feature standardization captures complex\n")
         f.write("   higher-order interaction terms without suffering convergence degradation.\n")
         f.write("4. Cross-Validation Stability:\n")
-        f.write("   Low standard deviation across 5 folds confirms absence of dataset overfitting.\n")
+        f.write("   Fold variability describes performance within this dataset. Independent historical evaluation is needed to estimate real-world performance.\n")
         f.write("=========================================================================================\n")
     print(f"      -> Textual Metrics Report saved to: {metrics_report_path}")
 

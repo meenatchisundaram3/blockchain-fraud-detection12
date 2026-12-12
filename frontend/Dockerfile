@@ -1,5 +1,5 @@
 # Stage 1: Build React Application
-FROM node:20-alpine AS build-stage
+FROM node:24-alpine AS build-stage
 
 WORKDIR /app
 
@@ -7,6 +7,7 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
+ENV VITE_API_URL=/api/v1
 RUN npm run build
 
 # Stage 2: Serve Production Assets using Nginx

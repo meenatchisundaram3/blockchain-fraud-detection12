@@ -31,7 +31,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const response = await api.get<User>('/auth/profile');
       setUser(response.data);
       localStorage.setItem('user', JSON.stringify(response.data));
-    } catch (err) {
+    } catch {
       logout();
     }
   };
@@ -63,17 +63,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (token) {
         if (cachedUser) {
-          setUser(JSON.parse(cachedUser));
-          setIsLoading(false);
-          // Refetch in background to ensure freshness
-          fetchProfile().finally(() => setIsLoading(false));
-        } else {
-          await fetchProfile();
-          setIsLoading(false);
+          try {
+            setUser(JSON.parse(cachedUser));
+            setIsLoading(false);
+          } catch {
+            localStorage.removeItem('user');
+          }
         }
-      } else {
-        setIsLoading(false);
+        // Refetch in background to ensure freshness
+        await fetchProfile();
       }
+      setIsLoading(false);
     };
 
     initializeAuth();

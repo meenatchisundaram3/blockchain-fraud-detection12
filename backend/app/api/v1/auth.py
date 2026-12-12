@@ -281,39 +281,9 @@ def change_password(
     return current_user
 
 @router.post("/forgot-password")
-def forgot_password(
-    *,
-    db: Session = Depends(deps.get_db),
-    forgot_in: ForgotPassword,
-    request: Request
-) -> Any:
-    """Simulate a forgot-password flow. Logs a recovery link to the backend console."""
-    user = db.query(User).filter(User.email == forgot_in.email).first()
-    if not user:
-        # Prevent enum user enumeration attacks: return success anyway
-        return {"message": "If this email is registered, a recovery link has been generated."}
-    
-    # Generate token (reusing JWT for standard simplicity)
-    reset_token = security.create_access_token(user.id, expires_delta=timedelta(hours=1))
-    
-    # Write to standard logs
-    import logging
-    sys_logger = logging.getLogger("backend.auth")
-    sys_logger.warning(
-        f"\n===================================================\n"
-        f"PASSWORD RESET REQUESTED:\n"
-        f"User: {user.email}\n"
-        f"Token: {reset_token}\n"
-        f"Mock Link: http://localhost:5173/reset-password?token={reset_token}\n"
-        f"===================================================\n"
+def forgot_password(forgot_in: ForgotPassword) -> Any:
+    """Report that self-service password recovery has not been configured."""
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Password recovery is unavailable. Contact your administrator.",
     )
-    
-    log_action(
-        db,
-        action="forgot_password",
-        details=f"Requested password recovery for {user.email}",
-        user_id=user.id,
-        ip_address=request.client.host if request.client else None
-    )
-    
-    return {"message": "If this email is registered, a recovery link has been generated."}

@@ -88,9 +88,7 @@ const Login: React.FC = () => {
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Password
               </label>
-              <Link to="/forgot-password" className="text-xs text-cyber-cyan hover:underline">
-                Forgot password?
-              </Link>
+              <span className="text-xs text-slate-400">Forgot password? Contact your administrator.</span>
             </div>
             <div className="relative">
               <input

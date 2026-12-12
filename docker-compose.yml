@@ -6,8 +6,6 @@ services:
     image: redis:7-alpine
     container_name: blockchain_fraud_redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -38,7 +36,8 @@ services:
       - ENVIRONMENT=production
       - DATABASE_URL=sqlite:////workspace/data/blockchain_fraud_detection.db
       - REDIS_URL=redis://redis:6379/0
-      - SECRET_KEY=3782b13ca679201f9c8d506ab15d862804b49202164c478a8bc8f9b9f71c4c8d
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY in your root .env file}
+      - ADMIN_BOOTSTRAP_PASSWORD=${ADMIN_BOOTSTRAP_PASSWORD:-}
       - ACCESS_TOKEN_EXPIRE_MINUTES=60
       - REFRESH_TOKEN_EXPIRE_DAYS=7
     depends_on:
