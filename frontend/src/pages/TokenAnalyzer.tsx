@@ -5,7 +5,7 @@ import {
   Search, Loader2, CheckCircle2, XCircle, AlertTriangle, ShieldCheck, 
   ShieldAlert, ShieldX, Copy, Check, Download, Sparkles,
   BarChart3, PieChart as PieIcon, ArrowRight, Award, BrainCircuit,
-  Terminal, Info, Cpu
+  Terminal, Info, Cpu, Code2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -18,6 +18,8 @@ import { HoneypotSimulatorTerminal } from '../components/HoneypotSimulatorTermin
 import { XaiWaterfallChart } from '../components/XaiWaterfallChart';
 import { TokenAuthenticityBanner } from '../components/TokenAuthenticityBanner';
 import { MultiModelEnsembleCard } from '../components/MultiModelEnsembleCard';
+import { BytecodeSecurityCard } from '../components/BytecodeSecurityCard';
+import { LiveMempoolRadar } from '../components/LiveMempoolRadar';
 import { api } from '../services/api';
 
 interface ParsedAiCheck {
@@ -154,6 +156,7 @@ interface TokenAnalysisResponse {
     xai_contributions?: XAIContribution[];
     multi_model_analysis?: any;
     authenticity_verification?: any;
+    bytecode_security?: any;
   };
   ai_explanation: string;
   recommendations: string;
@@ -174,7 +177,7 @@ const TokenAnalyzer: React.FC = () => {
   const [scanStep, setScanStep] = useState(0);
   const [copied, setCopied] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'security' | 'distribution' | 'xai' | 'simulation' | 'ensemble'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'security' | 'distribution' | 'xai' | 'simulation' | 'ensemble' | 'bytecode'>('overview');
   const [aiFilter, setAiFilter] = useState<'all' | 'issues' | 'passed'>('all');
 
   const steps = [
@@ -770,6 +773,17 @@ const TokenAnalyzer: React.FC = () => {
                   <Cpu className="h-4 w-4 text-cyber-cyan" />
                   Multi-Model Ensemble (Review-2)
                 </button>
+                <button
+                  onClick={() => setActiveTab('bytecode')}
+                  className={`px-4 py-3 text-xs font-bold font-mono uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+                    activeTab === 'bytecode'
+                      ? 'border-emerald-400 text-emerald-400 bg-emerald-500/5'
+                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Code2 className="h-4 w-4 text-emerald-400" />
+                  EVM Bytecode & Opcodes
+                </button>
               </div>
 
               {/* Tab 1: Market & Liquidity Overview */}
@@ -1038,9 +1052,27 @@ const TokenAnalyzer: React.FC = () => {
                 </motion.div>
               )}
 
+              {/* Tab 7: EVM Bytecode & Opcode Security Inspector */}
+              {activeTab === 'bytecode' && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex flex-col gap-6"
+                >
+                  <BytecodeSecurityCard
+                    bytecodeSecurity={result.check_details?.bytecode_security}
+                  />
+                </motion.div>
+              )}
+
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Real-Time Blockchain Mempool Radar Feed */}
+        <div className="mt-8">
+          <LiveMempoolRadar onSelectToken={(addr) => handleScan(undefined, addr)} />
+        </div>
 
         {/* PDF Certificate Modal */}
         {result && (

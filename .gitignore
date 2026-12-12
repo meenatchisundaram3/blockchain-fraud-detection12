@@ -45,3 +45,6 @@ npm-debug.log*
 # Generated reports
 static/reports/*.pdf
 backend/static/reports/*.pdf
+
+# Microsoft Office temporary lock files
+~$*

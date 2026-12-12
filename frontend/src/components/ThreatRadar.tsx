@@ -45,7 +45,7 @@ export const ThreatRadar: React.FC = () => {
   };
 
   const handleInspect = (address: string) => {
-    navigate(`/tokens?address=${address}`);
+    navigate(`/token-analyzer?address=${address}`);
   };
 
   return (

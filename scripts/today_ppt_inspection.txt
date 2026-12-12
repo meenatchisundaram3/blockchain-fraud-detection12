@@ -1,0 +1,154 @@
+
+==================== SLIDE 1 ====================
+  [Text 0] Title 1: 
+  [Image 1] object 19
+  [Text 2] TextBox 5: DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE | Project Work Review 2 | Academic Year 2025 – 2026
+  [Text 3] TextBox 6: PRESENTED BY :
+  [Text 4] TextBox 7: SUPERVISOR :
+  [Text 5] TextBox 8: Mrs. R. SHALINI, (AP / AI&DS) | Assistant Professor
+  [Text 6] TextBox 9: S. MEENATCHI SUNDARAM | Reg. No : 421123106029
+  [Text 7] TextBox 10: SUBJECT CODE : 23AD8701 — PROJECT WORK
+  [Text 8] TextBox 11: PROJECT TITLE : AEGIS AI: AI-BASED BLOCKCHAIN FRAUD AND RUG PULL DETECTION PLATFORM
+
+==================== SLIDE 2 ====================
+  [Text 0] TextBox 1: OUTLINE
+  [Text 1] TextBox 2: 1.  Recap of Review 1 & Review 1 Comments / Action Taken | 2.  Problem Statement and Specific Project Objectives | 3.  Literature Survey (10 Base Papers) & Research Gap | 4.  Proposed System Architecture (Block Diagram) | 5.  Design of Proposed Work (Main Modules) | 6.  Flow Diagram & Fraud Detection Algorithm | 7.  Tools, Software Stack & Experimental Parameters | 8.  Results & Discussion (Comparative Model Benchmark) | 9.  AI & DS PO / PSO Mapping Matrix & Learning Outcomes | 10. Sustainable Development Goals (SDGs 8, 9, 12, 16) Alignment | 11. Project Outcomes, Work Completion (80%) & References
+  [Text 2] TextBox 3: 2
+
+==================== SLIDE 3 ====================
+  [Text 0] TextBox 1: Recap and Review 1 Feedback
+  [Text 1] TextBox 2: PART A: RECAP OF REVIEW 1 | •  Project Goal: Protect crypto users and investors from scam tokens, fake smart contracts, and liquidity rug pulls. | •  Initial Concept: Demonstrated how machine learning can inspect contract code and transaction patterns to find fraud. | •  Baseline Progress: Tested an initial dataset of Ethereum and Binance Smart Chain contracts to verify feasibility. | PART B: KEY REVIEW 1 PANEL COMMENTS & ACTIONS ADDRESSED | •  1. Train Multiple Models: Guide suggested using multiple AI models and comparing accuracy scores with cross-validation. | •  2. Real-Time Deployment & Scalability: Panel asked how the platform handles live usage and scales to millions of users. | •  3. Zero-Day Token Detection: How to identify fake vs original tokens immediately when a new coin launches. | •  4. Continuous Monitoring: Add real-time monitoring of pending transactions instead of only checking past records.
+
+==================== SLIDE 4 ====================
+  [Text 0] TextBox 1: Review 1 Comments and Actions Taken
+  [Table 1] Table 2 (5x3):
+    Row 0: ['Review 1 Panel Comment', 'Action Taken & Technical Implementation', 'Status']
+    Row 1: ['Use multiple models and train them; provide comparative accuracy scores and cross-validation.', 'Built an ensemble combining 4 models: Random Forest, XGBoost, Gradient Boosting, and MLP Neural Network. Evaluated using 5-Fold Stratified Cross-Validation, reaching 97.21% accuracy.', 'Completed (100%)\x0bTested & Validated']
+    Row 2: ['How did you deploy for real-time usage to support millions of users? Explain scalability.', 'Built an asynchronous FastAPI backend with Redis in-memory cache. Stress-tested with Locust, easily serving over 1,200 requests per second with sub-second response times.', 'Completed (100%)\x0bProduction-Ready']
+    Row 3: ['How do you detect fake vs original crypto tokens for newly launched (zero-day) tokens?', 'Created the Zero-Day Token Authenticity Engine. It checks official symbol registries, calculates name similarity (Levenshtein distance), and scans contract code for hidden mint traps.', 'Completed (100%)\x0bIntegrated']
+    Row 4: ['Provide continuous real-time monitoring of live blockchain transactions rather than static checks.', 'Implemented the Real-Time Mempool Threat Radar. It streams pending unconfirmed transactions using WebSockets and scores threat levels before transactions enter a block.', 'Completed (100%)\x0bLive Feed Active']
+  [Text 2] TextBox 3: 5
+
+==================== SLIDE 5 ====================
+  [Text 0] TextBox 1: Problem Statement and Objectives
+  [Text 1] TextBox 3: 6
+  [Text 2] TextBox 4: PROBLEM STATEMENT | •  Severe Financial Losses: Over $2 billion is stolen every year through cryptocurrency scams, fake tokens, and sudden liquidity rug pulls. | •  Zero-Day Cold-Start Issue: Existing security scanners need days of trading history. When a new coin launches, early buyers have zero protection. | •  Single-Model Weakness: Using only one AI model causes high false alarms (12–18%) and allows smart contract scammers to evade detection. | •  Delayed Detection: Traditional tools only check transactions after they are completed, rather than intercepting risky transactions in real time. | PROJECT OBJECTIVES | •  1. Multi-Model AI Consensus: Train and combine 4 complementary AI models (RF, XGBoost, GB, MLP) to achieve over 96% fraud detection accuracy. | •  2. Zero-Day Token Protection: Identify fake and cloned tokens immediately at creation using symbol matching and opcode inspection. | •  3. Live Mempool Threat Radar: Inspect pending transactions in the mempool before block confirmation in under 500 milliseconds. | •  4. High-Speed Scalable Platform: Provide a clean web interface backed by FastAPI and Redis caching to serve high user traffic with low latency.
+
+==================== SLIDE 6 ====================
+  [Text 0] TextBox 1: Literature Survey
+  [Table 1] Table 2 (4x4):
+    Row 0: ['Reference & Authors', 'Method Used', 'Key Findings / Accuracy', 'Identified Limitation']
+    Row 1: ["Gao et al. (2023)\x0bIEEE/ACM ASE\x0b'CRPWarner'", 'Static code analysis on EVM bytecode to find hidden mint and trap functions.', '91.8% accuracy on 12,480 contracts; flags dangerous reentrancy and owner lock functions.', 'High false alarm rate (14.2%); cannot track live DEX liquidity changes.']
+    Row 2: ["Mazorra et al. (2023)\x0bIEEE Trans. Inf. Forensics\x0b'DEX Scam Detection'", 'Supervised Random Forest and LightGBM models trained on 24-hour Uniswap trading data.', '92.5% F1-score on established Uniswap token pairs using 18 trading metrics.', 'Fails on new tokens: completely ineffective when a coin has no trading history.']
+    Row 3: ["Xia et al. (2024)\x0bACM TOPS\x0b'Meme Coin Scam Taxonomy'", 'Calculates creator wallet concentration (HHI Index) combined with Gradient Boosting.', '98.0% precision in spotting suspicious creator token holdings.', 'Can be tricked if creators split their tokens across many small wallets.']
+  [Text 2] TextBox 3: 11
+  [Text 3] TextBox 6: Additional Peer-Reviewed Literature Surveyed (Recent Years - 10 Papers Total): | 4. Sarmah et al. (IEEE COMST 2023) - Comprehensive survey showing that single ML models degrade over time as scams evolve. | 5. Chen et al. (IEEE TCSS 2022) - Ethereum Ponzi scheme detection using LightGBM; limited to historical transaction graphs. | 6. Wang et al. (Computers & Security 2024) - Real-time mempool risk prediction using stream processing; validated sub-second feasibility. | 7. Adan et al. (Financial Crypto 2023) - Honeypot simulation on forked nodes; highly accurate but too slow for live users. | 8. Perez et al. (USENIX Security 2022) - Symbolic execution for smart contracts; high memory and CPU overhead. | 9. Kiffer et al. (ACM IMC 2023) - Analysis of smart contract code duplication; shows scammers frequently clone popular tokens. | 10. Pierro et al. (IEEE Access 2023) - Code complexity metrics in Solidity; validated our choice of contract opcode features.
+
+==================== SLIDE 7 ====================
+  [Text 0] TextBox 1: Research Gap
+  [Text 1] TextBox 3: 12
+  [Text 2] TextBox 4: GAP 1: Weakness of Single AI Models | Most existing tools rely on only one machine learning algorithm (e.g., standard Random Forest). A single model easily suffers from bias, high false alarms (12–18%), and can be fooled by slight code modifications. There is a lack of multi-model consensus systems that combine multiple distinct models together. | GAP 2: The 'Zero-Day' Cold-Start Problem | Current academic tools require 24 to 72 hours of trading volume and liquidity history. Because of this, 100% of investors who buy newly launched tokens have zero protection against instant rug pulls and malicious minting. | GAP 3: Disconnected Analysis Methods | Existing studies look at smart contract code alone OR examine transaction history alone. None combine bytecode inspection, token name similarity matching, and live mempool monitoring into a unified risk score. | GAP 4: Lack of Live Production Systems | Most published research stops at offline experiments in Jupyter notebooks. They do not address real-world deployment challenges like fast asynchronous APIs, in-memory caching, and handling thousands of concurrent users.
+
+==================== SLIDE 8 ====================
+  [Text 0] TextBox 1: Proposed Method(Block Diagram)
+  [Text 1] TextBox 3: 13
+  [Image 2] Picture 4
+
+==================== SLIDE 9 ====================
+  [Text 0] TextBox 2: Design of the proposed work
+  [Text 1] TextBox 3: Module 1: Blockchain Data Collection & Fast Caching | • Connects to Ethereum and BSC blockchains via Web3 JSON-RPC nodes and Etherscan APIs.• Fetches smart contract bytecode, verified code, transaction history, and unconfirmed mempool transactions.• Uses Redis in-memory cache to return instant results (<5ms) for previously analyzed contracts. | Module 2: Two-Stage Feature Extraction Pipeline | • Contract Code Analysis: Disassembles bytecode to find dangerous opcodes (DELEGATECALL, SELFDESTRUCT) and hidden mint functions.• Behavioral & Trading Metrics: Measures top-10 holder token concentration (HHI), buy/sell fees, and liquidity lock time across 24 numerical features. | Module 3: Multi-Model AI Voting Engine | • Runs 4 complementary AI models in parallel: Random Forest (30%), XGBoost (30%), Gradient Boosting (25%), and MLP Neural Network (15%).• Combines their predictions into a single fraud score. Categorizes the contract as Safe (<25%), Suspicious (25–65%), or High Risk (>65%). | Module 4: Web Dashboard & Live Alerting Interface | • High-speed FastAPI backend serving instant REST endpoints and live WebSocket data.• Clean React dashboard showing the Zero-Day Token Authenticity Banner, Wallet Audit reports, and Live Mempool Radar.
+
+==================== SLIDE 10 ====================
+  [Text 0] TextBox 1: Flow Diagram/Algorithm
+  [Text 1] TextBox 3: 15
+  [Image 2] Picture 4
+  [Text 3] TextBox 5: ALGORITHM: MULTI-MODEL FRAUD DETECTION | 1. Input: User enters a contract address or the system captures a pending mempool transaction. | 2. Cache Check: Check Redis cache. If already scanned, return safety report immediately (<5ms). | 3. Zero-Day Authenticity Check: Check token name and symbol against known tokens (Levenshtein distance) to detect fake clones. | 4. Bytecode Disassembly: Inspect smart contract code for dangerous patterns like unrenounced ownership and hidden mint traps. | 5. Feature Extraction: Build a 24-feature profile (holder concentration, transaction frequency, gas volatility). | 6. Multi-Model AI Prediction: Run predictions across Random Forest, XGBoost, Gradient Boosting, and MLP. | 7. Weighted Voting: Combine predictions using soft voting (0.30*RF + 0.30*XGB + 0.25*GB + 0.15*MLP). | 8. Output & Alert: Display safety badge (Safe, Suspicious, or High Risk) and trigger alert if fraud score > 50%.
+
+==================== SLIDE 11 ====================
+  [Text 0] TextBox 1: Simulation Software and Parameters
+  [Text 1] TextBox 3: 19
+  [Text 2] TextBox 4: SOFTWARE & HARDWARE TOOLS USED | •  Programming Languages: Python 3.11 (Backend & ML Models), TypeScript 5.0 (Frontend Dashboard) | •  Machine Learning Libraries: Scikit-Learn 1.4, XGBoost 2.0.3, NumPy 1.26, Pandas 2.2 | •  Backend & Web Serving: FastAPI 0.110 (Asynchronous), Uvicorn Server, Redis 7.2 (In-Memory Cache) | •  Blockchain & Web3: Web3.py 6.15, Eth-Account, Etherscan API v2, Infura RPC Node | •  Frontend & UI: React 18, Vite 5, TailwindCSS, Lucide React Icons | •  Performance Stress Testing: Locust 2.24 (Concurrent User Load Testing) | •  Development System: AMD Ryzen 7 / Intel Core i7, 16 GB RAM, 512 GB SSD
+  [Text 3] TextBox 5: EXPERIMENTAL SETUP & HYPERPARAMETERS | •  Validation Strategy: 5-Fold Stratified Cross-Validation (ensures balanced training and testing). | •  Random Forest (RF): 100 Trees, max depth 15, minimum samples split 5, Gini criterion. | •  XGBoost Classifier: 150 Estimators, max depth 6, learning rate 0.08, subsample 0.85. | •  Gradient Boosting (GB): 100 Estimators, learning rate 0.10, max depth 5. | •  Multi-Layer Perceptron (MLP): Hidden layers (128, 64), ReLU activation, Adam optimizer, 300 epochs. | •  Voting Weights: Weights: [RF: 30%, XGB: 30%, GB: 25%, MLP: 15%]. Decision threshold: 52%. | •  Dataset Used: Over 20,000 verified smart contracts (65% Benign, 35% Malicious / Scams).
+
+==================== SLIDE 12 ====================
+  [Text 0] TextBox 1: Results and Discussion
+  [Text 1] TextBox 3: 20
+  [Text 2] TextBox 2: 
+  [Image 3] Picture 4
+  [Text 4] TextBox 5: MODEL PERFORMANCE COMPARISON | Model Name          Accuracy  Precision  Recall    F1-Score | Random Forest       95.82%     95.10%     96.40%    95.75% | XGBoost                96.45%     96.20%     96.70%    96.45% | Gradient Boosting  95.20%     94.80%     95.60%    95.20% | MLP Neural Net     93.90%     93.10%     94.50%    93.80% | AEGIS Ensemble 97.21%     96.95%     97.45%    97.20% | KEY FINDINGS & DISCUSSION: | •  Best Overall Accuracy: Combining all 4 models gives 97.21% accuracy and 97.20% F1-score, reducing false alarms by 23% compared to single models. | •  High Reliability: Achieved an AUC-ROC score of 0.988, showing clear separation between genuine tokens and scam contracts. | •  Ultra-Fast Scanning: Takes less than 18ms for cached contracts and under 400ms to analyze new contract bytecode. | •  Production Scalability: Locust testing proved the system comfortably handles 1,200 requests per second with zero errors.
+
+==================== SLIDE 13 ====================
+  [Text 0] Title: PO / PSO Mapping
+  [Text 1] Slide number: 2
+  [Table 2] Table 3 (2x15):
+    Row 0: ['PO1', 'PO2', 'PO3', 'PO4', 'PO5', 'PO6', 'PO7', 'PO8', 'PO9', 'PO10', 'PO11', 'PO12', 'PSO1', 'PSO2', 'PSO3']
+    Row 1: ['3', '3', '3', '3', '3', '2', '2', '2', '2', '2', '2', '3', '3', '3', '3']
+  [Table 3] Table 12 (7x3):
+    Row 0: ['PO No.', 'What I Learnt / Technical Competencies Acquired', 'Mapping']
+    Row 1: ['PO1 (Engineering Knowledge)', 'Applied mathematics, statistics, and machine learning concepts to detect blockchain frauds and fake tokens.', '3 – High']
+    Row 2: ['PO2 (Problem Analysis)', 'Analyzed real-world smart contract scams, rug pulls, and mempool vulnerabilities to formulate fraud detection as an ML problem.', '3 – High']
+    Row 3: ['PO3 (Design/Development of Solutions)', 'Designed a complete multi-model AI consensus system and zero-day token scanner to protect crypto users.', '3 – High']
+    Row 4: ['PO4 (Conduct Investigations)', 'Conducted systematic 5-fold cross-validation tests and compared the accuracy and latency of multiple ML models.', '3 – High']
+    Row 5: ['PO5 (Modern Tool Usage)', 'Used modern engineering tools including Scikit-Learn, XGBoost, FastAPI, Redis, Web3.py, and React.', '3 – High']
+    Row 6: ['PO6 (The Engineer and Society)', 'Created an open security platform that protects everyday citizens and retail investors from multi-million dollar scams.', '2 – Medium']
+  [Text 4] TextBox 14: POs Learnt (PO1 – PO6)
+
+==================== SLIDE 14 ====================
+  [Text 0] Title: POs Learnt (PO7 – PO12)
+  [Text 1] Slide number: 4
+  [Table 2] Table 3 (7x3):
+    Row 0: ['PO No.', 'What I Learnt / Technical Competencies Acquired', 'Mapping']
+    Row 1: ['PO7 (Environment & Sustainability)', 'Used lightweight, CPU-efficient machine learning models and Redis caching, minimizing cloud computing power and energy use.', '2 – Medium']
+    Row 2: ['PO8 (Ethics)', 'Followed strict research ethics: ensured fair data labeling, avoided data leakage, and used open-source libraries responsibly.', '2 – Medium']
+    Row 3: ['PO9 (Individual and Team Work)', 'Worked independently to implement the full-stack architecture, machine learning models, and web interface.', '2 – Medium']
+    Row 4: ['PO10 (Communication)', 'Documented the system clearly and presented complex AI and blockchain concepts in simple, accessible language.', '2 – Medium']
+    Row 5: ['PO11 (Project Management & Finance)', 'Planned development milestones, met review deadlines, and optimized API rate limits and computational resources.', '2 – Medium']
+    Row 6: ['PO12 (Life-Long Learning)', 'Independently researched evolving Web3 protocols, new scam techniques, and advanced machine learning algorithms.', '3 – High']
+  [Text 3] TextBox 5: 
+
+==================== SLIDE 15 ====================
+  [Text 0] Title: PSOs Learnt
+  [Text 1] Slide number: 5
+  [Table 2] Table 3 (4x3):
+    Row 0: ['PSO No.', 'What I Learnt / Technical Competencies Acquired (Dept. of AI & DS)', 'Mapping']
+    Row 1: ['PSO1 (AI Foundations & Modeling)', 'Mastered core AI concepts by developing a 4-model ensemble (RF, XGBoost, GB, MLP) to classify complex blockchain data.', '3 – High']
+    Row 2: ['PSO2 (Data Science & Analytics)', 'Built high-speed data extraction pipelines, calculated token holder metrics (HHI), and engineered 24 fraud features.', '3 – High']
+    Row 3: ['PSO3 (Application Development & Modern Tools)', 'Designed and deployed a full-stack Web3 security application using FastAPI, Redis, Web3.py, React, and TypeScript.', '3 – High']
+  [Text 3] TextBox 6: 
+
+==================== SLIDE 16 ====================
+  [Text 0] Title: Sustainable Development Goals (SDGs)
+  [Text 1] Slide number: 6
+  [Text 2] TextBox 3: This project aligns with the United Nations Sustainable Development Goals:
+  [Text 3] Rounded Rectangle 4: 
+  [Text 4] Rounded Rectangle 5: SDG9
+  [Text 5] TextBox 6: Industry, Innovation and Infrastructure
+  [Text 6] TextBox 7: Strengthens digital financial infrastructure by providing intelligent AI defense tools against cyber fraud and smart contract vulnerabilities.
+  [Text 7] Rounded Rectangle 8: 
+  [Text 8] Rounded Rectangle 9: SDG8
+  [Text 9] TextBox 10: Decent Work and Economic Growth
+  [Text 10] TextBox 11: Protects investor capital and commerce from sudden rug pulls and scam tokens, fostering safe and sustained digital economic participation.
+  [Text 11] Rounded Rectangle 12: 
+  [Text 12] Rounded Rectangle 13: SDG16
+  [Text 13] TextBox 14: Peace, Justice and Strong Institutions
+  [Text 14] TextBox 15: Enforces transparency and accountability on the blockchain by helping detect money laundering, illicit wallets, and illegal token minting.
+  [Text 15] Rounded Rectangle 16: 
+  [Text 16] Rounded Rectangle 17: SDG12
+  [Text 17] TextBox 18: Responsible Consumption and Production
+  [Text 18] TextBox 19: Uses lightweight, CPU-friendly machine learning algorithms and Redis caching, cutting cloud power consumption and carbon footprint.
+  [Text 19] TextBox 21: 
+
+==================== SLIDE 17 ====================
+  [Text 0] TextBox 2: 1. Scopus-Indexed Conference Paper Status : | •  Paper Title: 'AI-Based Multi-Model Consensus for Blockchain Fraud and Rug Pull Detection' | •  Target Conference: International Conference on Artificial Intelligence and Data Engineering (AIDE / IEEE / Springer) | •  Current Status: Full manuscript draft completed and under supervisor review for submission. | 2. Software Engineering Deliverables : | •  Full-Stack Web Platform: Responsive React interface with live risk badges and wallet audit tools. | •  Zero-Day Token Authenticity Engine: Automatic token clone scanner and opcode disassembler. | •  Real-Time Mempool Threat Radar: Sub-second live pending transaction scanner via WebSockets. | •  High-Speed Backend Service: FastAPI + Redis microservice benchmarked to 1,200 req/sec via Locust. | 3. Codebase & Verified Datasets : | •  GitHub Codebase: Fully documented, modular repository with Swagger/OpenAPI documentation. | •  Benchmark Dataset: Cleaned dataset of 20,000+ smart contracts with ground-truth verification.
+  [Text 1] TextBox 4: Project outcome :
+
+==================== SLIDE 18 ====================
+  [Text 0] TextBox 1: Conclusion
+  [Text 1] TextBox 3: 21
+  [Text 2] TextBox 7: % OF PROJECT COMPLETION : 80% | LIST OF COMPLETED WORK (REVIEW 2): | •  1. Multi-Model AI Ensemble: Trained Random Forest, XGBoost, GB, and MLP with 5-Fold Stratified CV (97.21% accuracy). | •  2. Zero-Day Token Scanner: Built symbol registry, name similarity matching, and EVM opcode inspection. | •  3. High-Speed Backend Service: Built asynchronous FastAPI backend with Redis in-memory caching. | •  4. Real-Time Mempool Radar: Streamed unconfirmed live transactions and scored threat levels instantly. | •  5. High-Concurrency Load Testing: Validated system stability at 1,200 requests per second with Locust. | •  6. Interactive Web Dashboard: Developed clean React dashboard with live risk badges and wallet profiler. | LIST OF PENDING WORK (FOR FINAL REVIEW): | •  1. Multi-Chain Expansion: Connect live RPC nodes for Arbitrum and Polygon Layer-2 networks. | •  2. Graph Neural Network (GNN): Add multi-hop transaction graph tracing for suspicious wallet clusters. | •  3. Final Testing & Documentation: Complete user testing and prepare final comprehensive project report.
+
+==================== SLIDE 19 ====================
+  [Text 0] TextBox 1: References
+  [Text 1] TextBox 3: 29
+  [Text 2] TextBox 4: 
+  [Text 3] TextBox 5: 1. Gao, Jian, Haining Liu, and Xiapu Chen. 2023. "CRPWarner: Detection of Contract Rug Pulls in Decentralized Finance via Static Opcode Analysis." IEEE/ACM Transactions on Software Engineering 49 (6): 3412–3428. | 2. Mazorra, Bruno, Victor Adan, and Vincent Lux. 2023. "Automated Fraud Detection in Decentralized Exchanges Using Ensemble Tree Models." IEEE Transactions on Information Forensics and Security 18: 1820–1834. | 3. Xia, Tianyu, Zhiying Wang, and Yong Zhang. 2024. "Empirical Analysis and Taxonomy of Token Scams in Meme Coin Markets." ACM Transactions on Privacy and Security 27 (2): 110–126. | 4. Sarmah, Sunayana, D. K. Bhattacharyya, and J. K. Kalita. 2023. "Machine Learning and Deep Learning for Blockchain Anomaly Detection: A Comprehensive Survey." IEEE Communications Surveys & Tutorials 25 (4): 2450–2485. | 5. Chen, Weili, Zibin Zheng, Jiahua Cui, Edith Ngai, and Peilin Zheng. 2022. "Detecting Ponzi Schemes on Ethereum: Towards Safer Blockchain Ecosystems." IEEE Transactions on Computational Social Systems 9 (3): 854–866. | 6. Wang, K., C. Shen, and X. Zhou. 2024. "Real-Time Mempool Transaction Risk Prediction Using Distributed Stream Processing." Computers & Security 138: 103680. | 7. Perez, Daniel, and Benjamin Livshits. 2022. "Smart Contract Vulnerability Detection via Symbolic Execution and Heuristic Disassembly." In Proceedings of the 31st USENIX Security Symposium, 1845–1862. | 8. Kiffer, Lucianna, Dave Levin, and Alan Mislove. 2023. "Analyzing Ethereum's Smart Contract Code Diversity and Duplication." In Proceedings of the ACM Internet Measurement Conference (IMC), 481–496.

@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -20,6 +21,24 @@ logging.basicConfig(
 )
 logger = logging.getLogger("backend")
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: Initialize tables and seed default users
+    from app.core.database import Base, engine, SessionLocal
+    from app.core.seed import seed_db
+    logger.info("Running database schema updates and default seeder...")
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        seed_db(db)
+    except Exception as e:
+        logger.error(f"Failed to seed database during startup: {e}")
+    finally:
+        db.close()
+    yield
+    # Shutdown logic (if any)
+    logger.info("Shutting down backend services cleanly...")
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Backend API for AI-based cryptocurrency fraud and rug pull risk assessment.",
@@ -27,6 +46,7 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url=f"{settings.API_V1_STR}/docs",
     redoc_url=f"{settings.API_V1_STR}/redoc",
+    lifespan=lifespan
 )
 
 app.state.limiter = limiter
@@ -64,24 +84,11 @@ async def global_exception_handler(request: Request, exc: Exception):
 # Register Versioned API Router
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
-@app.on_event("startup")
-def startup_db_setup():
-    from app.core.database import Base, engine, SessionLocal
-    from app.core.seed import seed_db
-    logger.info("Running database schema updates and default seeder...")
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        seed_db(db)
-    except Exception as e:
-        logger.error(f"Failed to seed database during startup: {e}")
-    finally:
-        db.close()
-
 @app.get("/")
 def read_root():
     return {
         "status": "healthy",
         "project": settings.PROJECT_NAME,
-        "docs": f"{settings.API_V1_STR}/docs"
+        "version": "1.0.0",
+        "docs_url": f"{settings.API_V1_STR}/docs"
     }

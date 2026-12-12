@@ -101,7 +101,39 @@ const AppRoutes: React.FC = () => {
         }
       />
       <Route
+        path="/tokens"
+        element={
+          <ProtectedRoute>
+            <TokenAnalyzer />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/token"
+        element={
+          <ProtectedRoute>
+            <TokenAnalyzer />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/wallet-analyzer"
+        element={
+          <ProtectedRoute>
+            <WalletAnalyzer />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/wallets"
+        element={
+          <ProtectedRoute>
+            <WalletAnalyzer />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/wallet"
         element={
           <ProtectedRoute>
             <WalletAnalyzer />

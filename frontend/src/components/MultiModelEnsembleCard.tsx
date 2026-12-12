@@ -90,6 +90,8 @@ export const MultiModelEnsembleCard: React.FC<MultiModelEnsembleCardProps> = ({ 
         return <Layers className="h-5 w-5 text-emerald-400" />;
       case 'xgboost':
         return <Zap className="h-5 w-5 text-cyber-cyan" />;
+      case 'gradient_boosting':
+        return <Award className="h-5 w-5 text-amber-400" />;
       case 'neural_net':
         return <Network className="h-5 w-5 text-cyber-purple" />;
       default:
@@ -147,7 +149,7 @@ export const MultiModelEnsembleCard: React.FC<MultiModelEnsembleCardProps> = ({ 
           <div>
             <span className="text-slate-400">Voting Formula: </span>
             <code className="text-cyber-cyan bg-cyber-bg px-2 py-0.5 rounded">
-              Risk = 0.40(Random Forest) + 0.35(XGBoost) + 0.25(Neural Net)
+              Risk = 0.30(RF) + 0.30(XGB) + 0.25(GB) + 0.15(MLP)
             </code>
           </div>
           <span className="text-[11px] text-slate-400">
@@ -156,8 +158,8 @@ export const MultiModelEnsembleCard: React.FC<MultiModelEnsembleCardProps> = ({ 
         </div>
       </div>
 
-      {/* 3 Model Comparative Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Model Comparative Cards (Responsive Grid: 1 -> 2 -> 4) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {data.models.map((model, idx) => (
           <motion.div
             key={model.id}

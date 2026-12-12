@@ -13,6 +13,11 @@ class EtherscanClient:
 
     def is_contract_verified(self, address: str) -> bool:
         """Check if the contract source code is verified on Etherscan."""
+        from app.blockchain.token_registry import get_known_token
+        known = get_known_token(address)
+        if known and "is_contract_verified" in known:
+            return known["is_contract_verified"]
+
         if not self.enabled or not self.api_key:
             # Mock mode: return True for even-ending addresses, False for odd-ending addresses
             logger.info(f"Etherscan Mock Mode: checking verification status for {address}")
@@ -36,33 +41,37 @@ class EtherscanClient:
             return False
 
     def get_contract_details(self, address: str) -> Dict[str, Any]:
-        """Fetch general contract metrics (mocked or live)."""
-        # In a real environment, this scans creator transactions and creation blocks.
-        # Here we provide representative mock blockchain statistics for local dev.
-        import random
-        random.seed(address)
-        
-        token_age = random.randint(1, 365)
-        is_renounced = random.choice([True, False])
-        top_holder_pct = round(random.uniform(10.0, 90.0), 1)
-        dev_holdings_pct = round(random.uniform(0.0, top_holder_pct * 0.8), 1)
-        liquidity_locked = random.uniform(0.0, 100.0)
-        
-        # If lock pct is high, simulate locked liquidity
-        is_locked = liquidity_locked > 50.0
-        locked_pct = round(liquidity_locked, 1) if is_locked else 0.0
+        """Fetch general contract metrics with distinct profiles for known contracts and realistic dynamic metrics for new addresses."""
+        from app.blockchain.token_registry import get_known_token, generate_dynamic_token_profile
+        known = get_known_token(address)
+        if known:
+            return {
+                "token_age_days": known["token_age_days"],
+                "is_renounced_ownership": known["is_renounced_ownership"],
+                "top_holders_pct": known["top_holders_pct"],
+                "developer_holdings_pct": known["developer_holdings_pct"],
+                "liquidity_locked_pct": known["liquidity_locked_pct"],
+                "developer_wallet": f"0x{address[2:6].lower()}7d8b54d5dc17e0aadc383d2db43b0a0d{address[-4:].lower()}",
+                "wallet_distribution_entropy": known["wallet_distribution_entropy"],
+                "buy_sell_ratio": known["buy_sell_ratio"],
+                "tx_count_24h": known["tx_count_24h"],
+                "transfer_tax_pct": known["transfer_tax_pct"],
+                "is_proxy_contract": known.get("is_proxy_contract", False),
+                "honeypot_flag": known.get("honeypot_flag", False)
+            }
 
+        dyn = generate_dynamic_token_profile(address)
         return {
-            "token_age_days": token_age,
-            "is_renounced_ownership": is_renounced,
-            "top_holders_pct": top_holder_pct,
-            "developer_holdings_pct": dev_holdings_pct,
-            "liquidity_locked_pct": locked_pct,
+            "token_age_days": dyn["token_age_days"],
+            "is_renounced_ownership": dyn["is_renounced_ownership"],
+            "top_holders_pct": dyn["top_holders_pct"],
+            "developer_holdings_pct": dyn["developer_holdings_pct"],
+            "liquidity_locked_pct": dyn["liquidity_locked_pct"],
             "developer_wallet": f"0x{address[2:6].lower()}7d8b54d5dc17e0aadc383d2db43b0a0d{address[-4:].lower()}",
-            "wallet_distribution_entropy": round(random.uniform(1.5, 9.5), 2),
-            "buy_sell_ratio": round(random.uniform(0.5, 5.0), 2),
-            "tx_count_24h": random.randint(10, 5000),
-            "transfer_tax_pct": round(random.uniform(0.0, 15.0), 1) if is_locked else round(random.uniform(15.0, 90.0), 1),
-            "is_proxy_contract": random.choice([True, False]) if not is_renounced else False,
-            "honeypot_flag": True if not is_locked and dev_holdings_pct > 40.0 else False
+            "wallet_distribution_entropy": dyn["wallet_distribution_entropy"],
+            "buy_sell_ratio": dyn["buy_sell_ratio"],
+            "tx_count_24h": dyn["tx_count_24h"],
+            "transfer_tax_pct": dyn["transfer_tax_pct"],
+            "is_proxy_contract": dyn.get("is_proxy_contract", False),
+            "honeypot_flag": dyn.get("honeypot_flag", False)
         }

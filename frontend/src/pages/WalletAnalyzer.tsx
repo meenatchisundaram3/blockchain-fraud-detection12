@@ -55,6 +55,7 @@ const PRESET_WALLETS = [
   { name: 'Uniswap V3 Deployer', address: '0x1a9C8182C09F50C8318d769245beA52c32BE35BC', chain: 'ETH', tag: 'Protocol' },
   { name: 'Tornado Cash Mixer Bot', address: '0x9965A42D1C1B3A06B92451C2C90312F6C7D1B904', chain: 'EVM', tag: 'Mixer Flagged' },
   { name: 'Binance Hot Wallet', address: '0x28C6c06298d514Db089934071355E5743bf21d60', chain: 'BSC', tag: 'Exchange' },
+  { name: 'Ronin Bridge Exploiter', address: '0x098B716B8Aaf21512996dC57EB0615e2383E2f96', chain: 'ETH', tag: 'Exploit Target' },
 ];
 
 const WalletAnalyzer: React.FC = () => {

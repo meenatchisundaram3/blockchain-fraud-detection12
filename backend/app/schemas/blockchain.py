@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, Dict, Any
 from uuid import UUID
 from datetime import datetime
@@ -15,8 +15,7 @@ class TokenResponse(BaseModel):
     decimals: Optional[int] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class TokenAnalysisResponse(BaseModel):
     id: UUID
@@ -34,8 +33,7 @@ class TokenAnalysisResponse(BaseModel):
     recommendations: Optional[str] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # Wallet Schemas
 class WalletAnalysisRequest(BaseModel):
@@ -46,8 +44,7 @@ class WalletResponse(BaseModel):
     address: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class WalletAnalysisResponse(BaseModel):
     id: UUID
@@ -60,5 +57,4 @@ class WalletAnalysisResponse(BaseModel):
     ai_recommendation: Optional[str] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
