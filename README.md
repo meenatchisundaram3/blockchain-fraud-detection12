@@ -138,11 +138,11 @@ Detailed visual architecture diagrams and block flowcharts are available in [`do
 ## Quickstart & Installation
 
 ### Option A: One-Click Windows Launch (Recommended for Demos)
-Simply double-click or run:
+Complete the dependency installation in Option C once. Then double-click or run:
 ```cmd
 start_project.bat
 ```
-This automatically starts the FastAPI backend on port `8000` and the Vite frontend on port `5173`.
+The launcher opens the app after the FastAPI backend and Vite API proxy respond. If startup fails, check the backend or frontend window for the error.
 
 To stop all services:
 ```cmd
@@ -168,11 +168,11 @@ docker compose up --build -d
 #### 1. Backend Setup
 ```bash
 cd backend
-python -m venv venv
+python -m venv .venv
 # Windows:
 .\venv\Scripts\activate
 # Linux/macOS:
-source venv/bin/activate
+source .venv/bin/activate
 
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -181,9 +181,11 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 #### 2. Frontend Setup
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
+
+Open the Vite URL in your browser. Vite forwards `/api` requests to `127.0.0.1:8000`. For a separately hosted API, set `VITE_API_URL` to its full API base URL before building the frontend.
 
 ---
 

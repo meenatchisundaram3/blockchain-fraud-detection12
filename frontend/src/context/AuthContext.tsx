@@ -29,18 +29,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchProfile = async () => {
     try {
       const response = await api.get<User>('/auth/profile');
+      if (!response.data?.id) {
+        logout();
+        return false;
+      }
       setUser(response.data);
       localStorage.setItem('user', JSON.stringify(response.data));
+      return true;
     } catch {
       logout();
+      return false;
     }
   };
 
   const login = async (token: string) => {
     setIsLoading(true);
     localStorage.setItem('token', token);
-    await fetchProfile();
-    setIsLoading(false);
+    try {
+      if (!(await fetchProfile())) {
+        throw new Error('The account profile could not be loaded.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const logout = () => {
