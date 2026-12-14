@@ -15,7 +15,7 @@
 
 **AEGIS AI** is an enterprise-grade blockchain fraud detection and threat intelligence system designed to detect fraudulent smart contracts, honeypots, rug pulls, and fake cryptocurrency tokens in real time. 
 
-Built as a Final Year Engineering Project, AEGIS AI bridges modern blockchain telemetry with an ensemble of machine learning classifiers (Random Forest, XGBoost, and Deep Multi-Layer Perceptron) combined via soft-voting consensus to achieve **97.8% detection accuracy** with low false-positive rates.
+Built as a Final Year Engineering Project, AEGIS AI bridges modern blockchain telemetry with an ensemble of machine learning classifiers (Random Forest, XGBoost, and Deep Multi-Layer Perceptron) combined via soft-voting consensus. The included benchmark uses generated telemetry and five hard-coded historical examples.
 
 ---
 
@@ -138,11 +138,11 @@ Detailed visual architecture diagrams and block flowcharts are available in [`do
 ## Quickstart & Installation
 
 ### Option A: One-Click Windows Launch (Recommended for Demos)
-Simply double-click or run:
+Complete the dependency installation in Option C once. Then double-click or run:
 ```cmd
 start_project.bat
 ```
-This automatically starts the FastAPI backend on port `8000` and the Vite frontend on port `5173`.
+The launcher opens the app after the FastAPI backend and Vite API proxy respond. If startup fails, check the backend or frontend window for the error.
 
 To stop all services:
 ```cmd
@@ -152,12 +152,14 @@ stop_project.bat
 ---
 
 ### Option B: Docker Compose
+Copy `.env.example` to `.env` in the repository root. Set a fresh `SECRET_KEY` (generate one with `python -c "import secrets; print(secrets.token_hex(32))"`) and set `ADMIN_BOOTSTRAP_PASSWORD` if you need an administrator on a fresh database. For an existing deployment, rotate the signing key and change the existing administrator password. Changing the bootstrap value does not reset an existing account.
+
 To run the containerized production stack:
 ```bash
 docker compose up --build -d
 ```
-- Frontend UI: `http://localhost:3000`
-- Backend API Docs: `http://localhost:8000/docs`
+- Frontend UI: `http://localhost`
+- Backend API Docs: `http://localhost:8000/api/v1/docs`
 
 ---
 
@@ -166,11 +168,11 @@ docker compose up --build -d
 #### 1. Backend Setup
 ```bash
 cd backend
-python -m venv venv
+python -m venv .venv
 # Windows:
 .\venv\Scripts\activate
 # Linux/macOS:
-source venv/bin/activate
+source .venv/bin/activate
 
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -179,9 +181,11 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 #### 2. Frontend Setup
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
+
+Open the Vite URL in your browser. Vite forwards `/api` requests to `127.0.0.1:8000`. For a separately hosted API, set `VITE_API_URL` to its full API base URL before building the frontend.
 
 ---
 
@@ -198,19 +202,13 @@ python ml/train.py
 ```
 
 ### Model Performance Metrics
-Training outputs are serialized to `ml/models/metrics_report.txt`:
-| Model Architecture | Precision | Recall | F1-Score | Accuracy |
-| :--- | :---: | :---: | :---: | :---: |
-| **Random Forest** | 98.4% | 96.9% | 97.6% | 97.4% |
-| **XGBoost Classifier** | 97.9% | 97.5% | 97.7% | 97.6% |
-| **Multi-Layer Perceptron (MLP)** | 96.5% | 95.8% | 96.1% | 96.0% |
-| **Soft-Voting Ensemble (Consensus)** | **98.8%** | **97.6%** | **98.2%** | **97.8%** |
+Training writes the internal holdout and stratified cross-validation results to [`ml/models/metrics_report.txt`](ml/models/metrics_report.txt). Use this benchmark to compare models within the generated dataset. Independent real-world accuracy has yet to be measured.
 
 ---
 
 ## Testing & Quality Assurance
 
-### Run Unit & Integration Tests (100% Pass)
+### Run Unit & Integration Tests
 ```bash
 cd backend
 pytest -v

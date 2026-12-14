@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -6,21 +6,21 @@ import { Loader2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // Pages
-import Landing from './pages/Landing';
-import About from './pages/About';
-import Features from './pages/Features';
-import Pricing from './pages/Pricing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import TokenAnalyzer from './pages/TokenAnalyzer';
-import WalletAnalyzer from './pages/WalletAnalyzer';
-import Reports from './pages/Reports';
-import Profile from './pages/Profile';
-import Settings from './pages/Settings';
-import Admin from './pages/Admin';
-import SearchPortal from './pages/SearchPortal';
-import NotFound from './pages/NotFound';
+const Landing = lazy(() => import('./pages/Landing'));
+const About = lazy(() => import('./pages/About'));
+const Features = lazy(() => import('./pages/Features'));
+const Pricing = lazy(() => import('./pages/Pricing'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const TokenAnalyzer = lazy(() => import('./pages/TokenAnalyzer'));
+const WalletAnalyzer = lazy(() => import('./pages/WalletAnalyzer'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Admin = lazy(() => import('./pages/Admin'));
+const SearchPortal = lazy(() => import('./pages/SearchPortal'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Setup TanStack Query Client
 const queryClient = new QueryClient({
@@ -194,7 +194,13 @@ const App: React.FC = () => {
     <QueryClientProvider client={queryClient}>
       <Router>
         <AuthProvider>
-          <AppRoutes />
+          <Suspense fallback={
+            <div className="min-h-screen bg-cyber-bg flex items-center justify-center" role="status">
+              <Loader2 className="h-10 w-10 text-cyber-cyan animate-spin" aria-label="Loading page" />
+            </div>
+          }>
+            <AppRoutes />
+          </Suspense>
         </AuthProvider>
       </Router>
     </QueryClientProvider>

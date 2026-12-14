@@ -2,6 +2,7 @@ import logging
 from sqlalchemy.orm import Session
 import uuid
 
+from app.core.config import settings
 from app.core.database import SessionLocal, engine, Base
 from app.core.security import get_password_hash
 from app.models.user import User
@@ -15,11 +16,15 @@ def seed_db(db: Session) -> None:
     # 1. Create default admin if not exists
     admin_email = "admin@frauddetect.ai"
     admin_user = db.query(User).filter(User.email == admin_email).first()
-    if not admin_user:
+    production = settings.ENVIRONMENT.lower() == "production"
+    admin_password = settings.ADMIN_BOOTSTRAP_PASSWORD
+    if not production and not admin_password:
+        admin_password = "admin1234"
+    if admin_user is None and admin_password:
         logger.info("Creating default administrator user...")
         admin_user = User(
             email=admin_email,
-            hashed_password=get_password_hash("admin1234"),
+            hashed_password=get_password_hash(admin_password),
             full_name="Platform Admin",
             role="admin",
             is_active=True
@@ -27,7 +32,7 @@ def seed_db(db: Session) -> None:
         db.add(admin_user)
         db.commit()
         db.refresh(admin_user)
-    else:
+    elif admin_user is not None:
         logger.info("Default administrator already exists.")
 
     # 2. Add default system settings if not exist
@@ -50,6 +55,9 @@ def seed_db(db: Session) -> None:
             )
             db.add(setting)
     db.commit()
+
+    if production:
+        return
 
     # 3. Create mock tokens and token analyses if empty
     if db.query(Token).count() == 0:

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Shield, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { api, getApiErrorMessage } from '../services/api';
 
 const Login: React.FC = () => {
   const { login } = useAuth();
@@ -26,12 +26,14 @@ const Login: React.FC = () => {
         email,
         password,
       });
+      if (!response.data?.access_token) {
+        setError('The server did not return a sign-in result. Check the API connection and try again.');
+        return;
+      }
       await login(response.data.access_token);
       navigate('/dashboard');
-    } catch (err: any) {
-      setError(
-        err.response?.data?.detail || 'Authentication failed. Please check your credentials.'
-      );
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Sign-in could not be completed. Check the API connection and try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -88,9 +90,7 @@ const Login: React.FC = () => {
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Password
               </label>
-              <Link to="/forgot-password" className="text-xs text-cyber-cyan hover:underline">
-                Forgot password?
-              </Link>
+              <span className="text-xs text-slate-400">Forgot password? Contact your administrator.</span>
             </div>
             <div className="relative">
               <input

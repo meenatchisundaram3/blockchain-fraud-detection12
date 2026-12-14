@@ -29,18 +29,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchProfile = async () => {
     try {
       const response = await api.get<User>('/auth/profile');
+      if (!response.data?.id) {
+        logout();
+        return false;
+      }
       setUser(response.data);
       localStorage.setItem('user', JSON.stringify(response.data));
-    } catch (err) {
+      return true;
+    } catch {
       logout();
+      return false;
     }
   };
 
   const login = async (token: string) => {
     setIsLoading(true);
     localStorage.setItem('token', token);
-    await fetchProfile();
-    setIsLoading(false);
+    try {
+      if (!(await fetchProfile())) {
+        throw new Error('The account profile could not be loaded.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const logout = () => {
@@ -63,17 +74,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (token) {
         if (cachedUser) {
-          setUser(JSON.parse(cachedUser));
-          setIsLoading(false);
-          // Refetch in background to ensure freshness
-          fetchProfile().finally(() => setIsLoading(false));
-        } else {
-          await fetchProfile();
-          setIsLoading(false);
+          try {
+            setUser(JSON.parse(cachedUser));
+            setIsLoading(false);
+          } catch {
+            localStorage.removeItem('user');
+          }
         }
-      } else {
-        setIsLoading(false);
+        // Refetch in background to ensure freshness
+        await fetchProfile();
       }
+      setIsLoading(false);
     };
 
     initializeAuth();

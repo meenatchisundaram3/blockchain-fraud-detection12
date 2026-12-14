@@ -3,8 +3,6 @@ import {
   X, Download, ShieldCheck, QrCode, Sparkles, Loader2, Award, Copy, Check
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 export interface AuditCertificateData {
   tokenName: string;
@@ -50,10 +48,15 @@ const AuditCertificateModal: React.FC<AuditCertificateModalProps> = ({ isOpen, o
   const gradeInfo = getSafetyGrade(data.riskScore);
 
   const handleDownloadPDF = async () => {
-    if (!certificateRef.current) return;
+    const certificate = certificateRef.current;
+    if (!certificate) return;
     setIsExporting(true);
     try {
-      const canvas = await html2canvas(certificateRef.current, {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ]);
+      const canvas = await html2canvas(certificate, {
         scale: 2,
         backgroundColor: '#0a0b0f',
         useCORS: true,

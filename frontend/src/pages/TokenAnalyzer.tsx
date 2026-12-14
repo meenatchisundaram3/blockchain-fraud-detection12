@@ -214,13 +214,14 @@ const TokenAnalyzer: React.FC = () => {
   });
 
   // Auto-scan if address is provided in query params
+  const { mutate } = mutation;
   useEffect(() => {
     const queryAddress = searchParams.get('address');
     if (queryAddress && queryAddress.trim() !== '') {
       setAddress(queryAddress.trim());
-      mutation.mutate(queryAddress.trim());
+      mutate(queryAddress.trim());
     }
-  }, [searchParams]);
+  }, [searchParams, mutate]);
 
   const handleScan = (e?: React.FormEvent, customAddress?: string) => {
     if (e) e.preventDefault();

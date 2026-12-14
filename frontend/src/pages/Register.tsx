@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Shield, Eye, EyeOff, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { api, getApiErrorMessage } from '../services/api';
 
 const Register: React.FC = () => {
   const { login } = useAuth();
@@ -21,31 +21,33 @@ const Register: React.FC = () => {
     setError(null);
     setIsLoading(true);
 
+    const credentials = { email: email.trim(), password };
+
     try {
       // 1. Post to register
-      await api.post('/auth/register', {
-        email,
-        password,
-        full_name: fullName || null,
+      const registration = await api.post<{ id: string }>('/auth/register', {
+        ...credentials,
+        full_name: fullName.trim() || null,
       });
+      if (registration.status !== 201 || !registration.data?.id) {
+        setError('The server did not return a registration result. Check the API connection and try again.');
+        return;
+      }
 
       setSuccess(true);
 
       // 2. Auto login
-      const loginResp = await api.post<{ access_token: string }>('/auth/login/json', {
-        email,
-        password,
-      });
-
-      setTimeout(async () => {
+      try {
+        const loginResp = await api.post<{ access_token: string }>('/auth/login/json', credentials);
+        if (!loginResp.data?.access_token) throw new Error('Missing session token');
         await login(loginResp.data.access_token);
-        navigate('/dashboard');
-      }, 1500);
-
-    } catch (err: any) {
-      setError(
-        err.response?.data?.detail || 'Registration failed. The email may already be registered.'
-      );
+        navigate('/dashboard', { replace: true });
+      } catch {
+        setError('Automatic sign-in failed. Use Login to sign in with the account you just created.');
+      }
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Account creation failed. Please try again.'));
+    } finally {
       setIsLoading(false);
     }
   };
@@ -68,7 +70,7 @@ const Register: React.FC = () => {
         </div>
 
         {error && (
-          <div className="mb-6 bg-cyber-red/10 border border-cyber-red/40 rounded-lg p-3 text-xs text-cyber-red flex items-center gap-2">
+          <div role="alert" className="mb-6 bg-cyber-red/10 border border-cyber-red/40 rounded-lg p-3 text-xs text-cyber-red flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}
           </div>
@@ -77,7 +79,7 @@ const Register: React.FC = () => {
         {success && (
           <div className="mb-6 bg-cyber-green/10 border border-cyber-green/40 rounded-lg p-3 text-xs text-cyber-green flex items-center gap-2">
             <CheckCircle className="h-4 w-4 shrink-0" />
-            Account created successfully! Preparing dashboard...
+            Account created successfully.
           </div>
         )}
 

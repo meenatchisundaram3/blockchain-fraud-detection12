@@ -67,15 +67,6 @@ const WalletAnalyzer: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'forensics' | 'graph' | 'multi_chain'>('forensics');
   const [isConnectingWallet, setIsConnectingWallet] = useState(false);
 
-  // Auto-scan when address parameter is provided in URL
-  useEffect(() => {
-    const queryAddress = searchParams.get('address') || searchParams.get('addr');
-    if (queryAddress && queryAddress.trim() !== '') {
-      setAddress(queryAddress.trim());
-      mutation.mutate(queryAddress.trim());
-    }
-  }, [searchParams]);
-
   const steps = [
     'Scanning multi-chain RPC nodes (BSC, ETH, Polygon, Arbitrum, Base)...',
     'Extracting on-chain nonces & confirmed transaction histories...',
@@ -108,6 +99,16 @@ const WalletAnalyzer: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard-risk-distribution'] });
     },
   });
+
+  // Auto-scan when address parameter is provided in URL
+  const { mutate } = mutation;
+  useEffect(() => {
+    const queryAddress = searchParams.get('address') || searchParams.get('addr');
+    if (queryAddress && queryAddress.trim() !== '') {
+      setAddress(queryAddress.trim());
+      mutate(queryAddress.trim());
+    }
+  }, [searchParams, mutate]);
 
   const handleScan = (e?: React.FormEvent, customAddress?: string) => {
     if (e) e.preventDefault();
